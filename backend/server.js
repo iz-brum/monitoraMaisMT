@@ -49,10 +49,10 @@ app.listen(PORT, () => {
   // Log adicional APENAS com informações úteis não redundantes
   if (isProduction) {
     console.log('🚀 monitora+MT online em produção');
-    console.log('🔗 APIs disponíveis: /api/ana | /api/firms');
+    console.log('🔗 APIs disponíveis: /api/ana/* | /api/firms/*');
   } else {
     console.log('🔧 Desenvolvimento ativo');
-    console.log('🔗 APIs disponíveis: /api/ana | /api/firms');
+    console.log('🔗 APIs disponíveis: /api/ana/* | /api/firms/*');
   }
 });
 

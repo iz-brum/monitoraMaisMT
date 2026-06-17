@@ -127,7 +127,7 @@ export async function authenticateHidroweb() {
       // Log de sucesso com info do TTL
       const expiresInMs = newExpiration - Date.now();
       const expiresInMin = Math.floor(expiresInMs / 60000);
-      console.log(`✅ Token ANA obtido com sucesso! Expira em ${expiresInMin} minutos`);
+      console.log(`\n✅ Token ANA obtido com sucesso! Expira em ${expiresInMin} minutos`);
 
       return newToken;
     } catch (error) {

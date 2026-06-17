@@ -3,30 +3,40 @@ import { buscarDadosSemanais } from '@services/weeklyService';
 import Loader from '@components/common/Loader';
 
 const niveis = {
-    BAIXA: { 
-        cor: '#FFB74D', 
+    NENHUMA: {
+        cor: '#4CAF50',
+        tamanho: 0,
+        pulsacao: '2s'
+    },
+    BAIXA: {
+        cor: '#FFB74D',
         tamanho: 1,
         pulsacao: '1.5s'
     },
-    MEDIA: { 
-        cor: '#FF9800', 
+    MEDIA: {
+        cor: '#FF9800',
         tamanho: 2,
         pulsacao: '1.2s'
     },
-    ALTA: { 
-        cor: '#F57C00', 
+    ALTA: {
+        cor: '#F57C00',
         tamanho: 3,
         pulsacao: '0.9s'
     },
-    CRITICA: { 
-        cor: '#E65100', 
+    CRITICA: {
+        cor: '#E65100',
         tamanho: 4,
         pulsacao: '0.6s'
     }
 };
 
 function determinarIntensidade(focosHoje, mediaSemanal) {
+    // Se não há focos hoje, categoria especial "NENHUMA"
+    if (focosHoje === 0) return 'NENHUMA';
+
+    // Se não há dados válidos, considera baixa
     if (!focosHoje || !mediaSemanal) return 'BAIXA';
+
     const razao = focosHoje / mediaSemanal;
     if (razao <= 0.5) return 'BAIXA';
     if (razao <= 1.0) return 'MEDIA';
@@ -37,6 +47,7 @@ function determinarIntensidade(focosHoje, mediaSemanal) {
 // Componente de Indicador Compacto
 const IndicadorFogo = ({ nivel }) => {
     const { cor, tamanho, pulsacao } = niveis[nivel];
+    const semAnimacao = nivel === 'NENHUMA';
 
     return (
         <div style={{
@@ -57,7 +68,7 @@ const IndicadorFogo = ({ nivel }) => {
                     height: '100%',
                     background: cor,
                     borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-                    animation: `pulsar ${pulsacao} infinite ease-in-out`,
+                    animation: semAnimacao ? 'none' : `pulsar ${pulsacao} infinite ease-in-out`,
                     boxShadow: `0 0 4px ${cor}, 0 0 8px ${cor}80`,
                     position: 'relative',
                     overflow: 'hidden'
@@ -73,19 +84,21 @@ const IndicadorFogo = ({ nivel }) => {
                         borderRadius: '50%'
                     }}></div>
                 </div>
-                
-                {/* Mini faíscas */}
-                <div style={{
-                    position: 'absolute',
-                    top: '-1px',
-                    right: '2px',
-                    width: '3px',
-                    height: '3px',
-                    background: cor,
-                    borderRadius: '50%',
-                    animation: `faisca ${pulsacao} infinite`,
-                    opacity: 0.7
-                }}></div>
+
+                {/* Mini faíscas - removidas quando sem fogo */}
+                {!semAnimacao && (
+                    <div style={{
+                        position: 'absolute',
+                        top: '-1px',
+                        right: '2px',
+                        width: '3px',
+                        height: '3px',
+                        background: cor,
+                        borderRadius: '50%',
+                        animation: `faisca ${pulsacao} infinite`,
+                        opacity: 0.7
+                    }}></div>
+                )}
             </div>
 
             {/* Pontinhos indicadores */}
@@ -100,11 +113,11 @@ const IndicadorFogo = ({ nivel }) => {
                         style={{
                             width: '8px',
                             height: '8px',
-                            background: item <= tamanho ? cor : `${cor}40`,
+                            background: item <= tamanho ? cor : (tamanho === 0 ? '#90A4AE40' : `${cor}40`),
                             borderRadius: '50%',
                             transition: 'all 0.3s ease',
-                            animation: item <= tamanho ? `pontoPiscar ${pulsacao} infinite` : 'none',
-                            animationDelay: item <= tamanho ? `${item * 0.1}s` : '0s'
+                            animation: (item <= tamanho && !semAnimacao) ? `pontoPiscar ${pulsacao} infinite` : 'none',
+                            animationDelay: (item <= tamanho && !semAnimacao) ? `${item * 0.1}s` : '0s'
                         }}
                     />
                 ))}
@@ -200,8 +213,8 @@ function IntensidadeFogo({ focosHoje }) {
             }}>
                 {intensidade}
             </span>
-                {/* Indicador visual */}
-                <IndicadorFogo nivel={intensidade} />
+            {/* Indicador visual */}
+            <IndicadorFogo nivel={intensidade} />
         </div>
     );
 }

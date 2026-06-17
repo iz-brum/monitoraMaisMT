@@ -3,6 +3,9 @@
 let currentDate = new Date();
 let mode = 'ontem'; // 'fixa' | 'ontem' | 'hoje'
 
+// Timezone usado para determinação da "data do dia" nas requisições
+const TIMEZONE = 'America/Sao_Paulo';
+
 /**
  * Define a estratégia de data para requisições.
  * 
@@ -26,13 +29,28 @@ export function setRequestDate(novoModo = 'ontem', dataFixa = null) {
  * no formato ISO (YYYY-MM-DD)
  */
 export function getRequestDate() {
-  const data = new Date(currentDate);
+  // Helper: formata uma Date para YYYY-MM-DD no timezone configurado
+  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
+
+  // Base: se modo for 'fixa', usamos currentDate (que já pode ter sido ajustado por setRequestDate)
+  const baseDate = mode === 'fixa' ? currentDate : new Date();
 
   if (mode === 'ontem') {
-    data.setDate(data.getDate() - 1);
+    // Obtem a data atual no timezone (YYYY-MM-DD), converte para UTC midnight e subtrai um dia
+    const tzDateStr = fmt.format(baseDate); // ex: '2025-11-16'
+    const [y, m, d] = tzDateStr.split('-').map(n => parseInt(n, 10));
+    const utcMidnightMs = Date.UTC(y, m - 1, d);
+    const yesterdayMs = utcMidnightMs - 24 * 60 * 60 * 1000;
+    return fmt.format(new Date(yesterdayMs));
   }
 
-  return data.toISOString().split('T')[0];
+  if (mode === 'fixa') {
+    // se currentDate foi definido com string 'YYYY-MM-DD' ou Date, formatamos no timezone
+    return fmt.format(new Date(currentDate));
+  }
+
+  // modo 'hoje'
+  return fmt.format(baseDate);
 }
 
 /**

@@ -176,9 +176,12 @@ export default function FocosLayerControlPanel() {
         if (!isFocosLayerActive) return;
 
         const bounds = map.getBounds();
-        const focosVisiveis = focos.filter(foco =>
-            bounds.contains([foco.latitude, foco.longitude])
-        );
+        const focosVisiveis = focos.filter(foco => {
+            // coercionar para número para evitar strings/improper types
+            const lat = Number(foco.latitude);
+            const lng = Number(foco.longitude);
+            return Number.isFinite(lat) && Number.isFinite(lng) && bounds.contains([lat, lng]);
+        });
         // console.log('useEffect: focos visíveis calculados:', focosVisiveis); // Log para inspecionar os focos visíveis
 
         atualizarCamadasFocos({
@@ -226,9 +229,11 @@ export default function FocosLayerControlPanel() {
         // console.log('atualizarTudo: Atualizando tudo'); // Log para inspecionar o início da atualização
         if (!map) return;
         const bounds = map.getBounds();
-        const focosVisiveis = focos.filter(foco =>
-            bounds.contains([foco.latitude, foco.longitude])
-        );
+        const focosVisiveis = focos.filter(foco => {
+            const lat = Number(foco.latitude);
+            const lng = Number(foco.longitude);
+            return Number.isFinite(lat) && Number.isFinite(lng) && bounds.contains([lat, lng]);
+        });
         // console.log('atualizarTudo: focos visíveis calculados:', focosVisiveis); // Log para inspecionar os focos visíveis
 
         atualizarCamadasFocos({

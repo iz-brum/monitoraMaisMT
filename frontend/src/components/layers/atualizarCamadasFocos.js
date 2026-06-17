@@ -158,10 +158,21 @@ function adicionarFocos(focos, map, markerLayerRef, highlightLayerRef, setFocosS
         return;
     }
 
-    focos.forEach(foco => {
+    // Filtra entradas inválidas e coerciona lat/lng para Number
+    // Coordinate coercion and filtering
+    const validFocos = (focos || []).filter(f => {
+        const lat = Number(f.latitude);
+        const lng = Number(f.longitude);
+        return Number.isFinite(lat) && Number.isFinite(lng);
+    });
+
+    // Se houver entradas inválidas, apenas ignora-as silenciosamente (diagnóstico já concluído)
+    // validFocos contém apenas entradas com latitude/longitude válidas
+
+    validFocos.forEach(foco => {
         const marker = criarMarker(
             foco,
-            focos,
+            validFocos,
             map,
             highlightLayerRef,
             setFocosSelecionados,
@@ -257,7 +268,9 @@ void formatAreaKm2 // Evita warning de função exportada não usada
  * @returns {L.CircleMarker} Instância do marcador configurado
  */
 function criarMarker(foco, focos, map, highlightLayerRef, setFocosSelecionados, setPosicaoTabela, setHighlightData) {
-    const { latitude, longitude } = foco;
+    // Coerce para número e proteja contra valores inválidos
+    const latitude = Number(foco.latitude);
+    const longitude = Number(foco.longitude);
 
     const marker = L.circleMarker([latitude, longitude], {
         radius: 3,
@@ -269,8 +282,6 @@ function criarMarker(foco, focos, map, highlightLayerRef, setFocosSelecionados, 
 
     marker.on('click', e => {
         L.DomEvent.stopPropagation(e);
-
-        const multiSelect = e.originalEvent.ctrlKey || e.originalEvent.metaKey;
 
         setFocosSelecionados(prev => {
             const centro = L.latLng(latitude, longitude); // centro do clique

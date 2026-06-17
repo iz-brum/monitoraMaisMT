@@ -57,6 +57,8 @@ Testes devem ficar em arquivos separados, geralmente em uma pasta tests ou simil
 
 import axios from 'axios';
 import { authenticateHidroweb } from '#ana_services/auth/hidrowebAuth.js';
+import { nowGMT, formatarDataISO } from '#ana_utils/core/helpers.js';
+import { createClient } from 'redis';
 import { AnaConfig } from '#ana_constants/AnaConfig.js';
 // import { logRainyStations } from '#ana_utils/core/runtime.js';
 import { calcularAcumulados } from '#ana_utils/calculos/acumuladoChuva.js';
@@ -82,6 +84,38 @@ const FIELD_ORDER = [
 ];
 const ACUM_OPTS = { tzOffsetMinutes: -180, mode: 'RELATIVE' };
 
+// Redis cache (opcional) - chave por estação+data+intervalo
+const REDIS_URL = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
+const ANA_HISTORY_CACHE_TTL_DAYS = Number(process.env.ANA_HISTORY_CACHE_TTL_DAYS || 14);
+const ANA_HISTORY_CACHE_TTL_SEC = ANA_HISTORY_CACHE_TTL_DAYS * 24 * 3600;
+const ANA_HISTORY_CACHE_ERROR_TTL_SEC = Number(process.env.ANA_HISTORY_CACHE_ERROR_TTL_SEC || 300);
+
+let redisClient;
+try {
+    redisClient = createClient({ url: REDIS_URL });
+    // conectar de forma não bloqueante
+    redisClient.connect().then(() => {
+        console.log('[REDIS] Conectado em', REDIS_URL);
+    }).catch(err => {
+        console.error('[REDIS] Falha ao conectar:', err && err.message ? err.message : err);
+        redisClient = null;
+    });
+} catch (err) {
+    console.error('[REDIS] Erro ao inicializar cliente:', err && err.message ? err.message : err);
+    redisClient = null;
+}
+
+// Fallback em memória simples (desenvolvimento, quando Redis não está disponível)
+const memoryCache = new Map();
+// memoryCache: key -> { value: any, expireAt: timestamp(ms) }
+const MEMORY_CACHE_CLEANUP_INTERVAL_MS = 60 * 1000; // limpar a cada minuto
+setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of memoryCache.entries()) {
+        if (v.expireAt && v.expireAt <= now) memoryCache.delete(k);
+    }
+}, MEMORY_CACHE_CLEANUP_INTERVAL_MS).unref?.();
+
 // --- Validação ---
 const isValidCodigoEstacao = codigo => !!codigo;
 const isValidTipoFiltroData = tipo => ['DATA_LEITURA', 'DATA_ULTIMA_ATUALIZACAO'].includes(tipo);
@@ -104,7 +138,7 @@ const hasValidRain = items =>
 const getStatusEstacao = (items, dataBusca) => {
     if (!Array.isArray(items) || items.length === 0) return 'Desatualizada';
 
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = formatarDataISO(nowGMT());
     if (dataBusca === hoje) {
         const agora = new Date();
         return items.some(item => {
@@ -125,7 +159,7 @@ const getAcumulados = items => {
 };
 
 /** */
-function getEstatisticasSerieTemporal(items) {
+function _getEstatisticasSerieTemporal(items) {
     // Chuva
     const chuva = calcularEstatisticasSerie(items, 'Chuva_Adotada');
     // Cota (nível d'água)
@@ -209,7 +243,7 @@ const sortByMeasurementDate = items => {
 function buildFinalResponse(raw, cleanItems, dataBusca) {
     const { acumulado_geral, janelas_24h } = getAcumulados(cleanItems);
     const statusEstacao = getStatusEstacao(cleanItems, dataBusca);
-    // const estatisticasChuva = getEstatisticasSerieTemporal(cleanItems);
+    // const estatisticasChuva = _getEstatisticasSerieTemporal(cleanItems);
 
     return {
         message: raw.message,
@@ -236,61 +270,92 @@ async function getStationData(params, token) {
 // Registro de erros
 const errorLogRegistry = new Set();
 
+// Helpers de cache
+async function cacheGetStationHistory(key) {
+    // se Redis estiver disponível, usa ele
+    if (redisClient) {
+        try {
+            const cached = await redisClient.get(key);
+            if (!cached) return null;
+            return JSON.parse(cached);
+        } catch (err) {
+            console.error('[REDIS] erro ao ler cache:', err && err.message ? err.message : err);
+            // fallback para memória
+        }
+    }
+    // fallback em memória (desenvolvimento)
+    const entry = memoryCache.get(key);
+    if (!entry) return null;
+    if (entry.expireAt && entry.expireAt <= Date.now()) {
+        memoryCache.delete(key);
+        return null;
+    }
+    return entry.value;
+}
+
+async function cacheSetStationHistory(key, obj) {
+    const ttl = obj.status_estacao === 'ERRO' ? ANA_HISTORY_CACHE_ERROR_TTL_SEC : ANA_HISTORY_CACHE_TTL_SEC;
+    if (redisClient) {
+        try {
+            await redisClient.setEx(key, ttl, JSON.stringify(obj));
+            return;
+        } catch (err) {
+            console.error('[REDIS] erro ao salvar cache:', err && err.message ? err.message : err);
+            // continua para salvar em memória
+        }
+    }
+    // fallback em memória: expireAt em ms
+    const expireAt = Date.now() + ttl * 1000;
+    try {
+        memoryCache.set(key, { value: obj, expireAt });
+    } catch (err) {
+        console.error('[MEMCACHE] erro ao salvar cache em memória:', err && err.message ? err.message : err);
+    }
+}
+
+// Helper que realiza a chamada externa e constrói o objeto final
+async function fetchAndBuildStationHistory(codigoEstacao, tipoFiltroData, dataBusca, intervalo) {
+    const token = await authenticateHidroweb();
+    const params = new URLSearchParams({
+        'Código da Estação': String(codigoEstacao),
+        'Tipo Filtro Data': tipoFiltroData,
+        'Data de Busca (yyyy-MM-dd)': dataBusca,
+        'Range Intervalo de busca': intervalo
+    });
+
+    const response = await getStationData(params, token);
+    const raw = response.data;
+
+    const normalizedItems = normalizeResponse(raw);
+    const filteredItems = normalizedItems.map(filterAndOrderFields);
+    const cleanItems = sortByMeasurementDate(filteredItems);
+
+    return buildFinalResponse(raw, cleanItems, dataBusca);
+}
+
 // --- Função Principal do Serviço ---
+async function _getStationHistoryImpl(codigoEstacao, tipoFiltroData, dataBusca, intervalo) {
+    validateParams({ codigoEstacao, tipoFiltroData, dataBusca, intervalo });
+
+    const cacheKey = `ana:station:${codigoEstacao}:${tipoFiltroData}:${dataBusca}:${intervalo}`;
+
+    // tentativa de leitura em cache (se disponível)
+    const cachedObj = await cacheGetStationHistory(cacheKey);
+    if (cachedObj) return cachedObj;
+
+    const finalObj = await fetchAndBuildStationHistory(codigoEstacao, tipoFiltroData, dataBusca, intervalo);
+
+    // gravar no cache (erro -> TTL curto)
+    await cacheSetStationHistory(cacheKey, finalObj);
+
+    return finalObj;
+}
+
 export async function getStationHistory(codigoEstacao, tipoFiltroData, dataBusca, intervalo) {
     try {
-        validateParams({ codigoEstacao, tipoFiltroData, dataBusca, intervalo });
-
-        const token = await authenticateHidroweb();
-
-        const params = new URLSearchParams({
-            'Código da Estação': String(codigoEstacao),
-            'Tipo Filtro Data': tipoFiltroData,
-            'Data de Busca (yyyy-MM-dd)': dataBusca,
-            'Range Intervalo de busca': intervalo
-        });
-
-        const response = await getStationData(params, token);
-        const raw = response.data;
-
-        const normalizedItems = normalizeResponse(raw);
-        const filteredItems = normalizedItems.map(filterAndOrderFields);
-        const cleanItems = sortByMeasurementDate(filteredItems);
-
-        // logRainyStations({ items: cleanItems }, codigoEstacao); // opcional
-
-        return buildFinalResponse(raw, cleanItems, dataBusca);
-
+        return await _getStationHistoryImpl(codigoEstacao, tipoFiltroData, dataBusca, intervalo);
     } catch (error) {
-        let status = null;
-        let logKey = 'unknown';
-
-        if (error.response) {
-            status = error.response.status;
-            logKey = `response:${status}`;
-        } else if (error.request) {
-            logKey = 'no_response';
-        } else {
-            logKey = `config:${error.message}`;
-        }
-
-        if (!errorLogRegistry.has(logKey)) {
-            errorLogRegistry.add(logKey);
-
-            if (error.response) {
-                console.error('\n[ERRO API ANA] Falha na resposta da API ANA:');
-                console.error(`  - Status HTTP: ${status}`);
-            } else if (error.request) {
-                console.error('\n[ERRO API ANA] Nenhuma resposta recebida da API ANA.');
-            } else {
-                console.error('\n[ERRO API ANA] Erro ao configurar a requisição para a API ANA:');
-                console.error(`  - Mensagem: ${error.message}\n`);
-            }
-            if (error.stack) {
-                console.error('[ERRO API ANA] Stack trace:\n', error.stack, '\n');
-            }
-        }
-
+        await logAnaError(error);
         // Retorne um objeto de erro controlado, não lance exceção!
         return {
             status_estacao: 'ERRO',
@@ -298,5 +363,36 @@ export async function getStationHistory(codigoEstacao, tipoFiltroData, dataBusca
             codigo_estacao: codigoEstacao,
             items: []
         };
+    }
+}
+
+async function logAnaError(error) {
+    let status = null;
+    let logKey = 'unknown';
+
+    if (error.response) {
+        status = error.response.status;
+        logKey = `response:${status}`;
+    } else if (error.request) {
+        logKey = 'no_response';
+    } else {
+        logKey = `config:${error.message}`;
+    }
+
+    if (!errorLogRegistry.has(logKey)) {
+        errorLogRegistry.add(logKey);
+
+        if (error.response) {
+            console.error('\n[ERRO API ANA] Falha na resposta da API ANA:');
+            console.error(`  - Status HTTP: ${status}`);
+        } else if (error.request) {
+            console.error('\n[ERRO API ANA] Nenhuma resposta recebida da API ANA.');
+        } else {
+            console.error('\n[ERRO API ANA] Erro ao configurar a requisição para a API ANA:');
+            console.error(`  - Mensagem: ${error.message}\n`);
+        }
+        if (error.stack) {
+            console.error('[ERRO API ANA] Stack trace:\n', error.stack, '\n');
+        }
     }
 }

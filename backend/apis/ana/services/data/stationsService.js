@@ -50,6 +50,7 @@ const pickFields = (item) => {
 // --- filtros reutilizáveis (igual à lógica do controller) ---
 const applyFilters = (query, data) => {
   const MAP = {
+    codigo: 'codigoestacao',
     tipo: 'Tipo_Estacao',
     municipio: 'Municipio_Nome',
     uf: 'UF_Estacao',
@@ -70,7 +71,7 @@ const inFlight = new Map();
 
 async function fetchStationHistoryBatch(stations, tipoFiltroData, dataBusca, intervalo) {
   try {
-    console.log(`[DEBUG] Fetching history for batch of ${stations.length} stations.`);
+    // console.log(`[DEBUG] Fetching history for batch of ${stations.length} stations.`);
     const results = await Promise.all(
       stations.map(async (station) => {
         try {
@@ -129,35 +130,62 @@ export async function getStationsData({
         throw new Error('Histórico: informe tipoFiltroData, dataBusca e intervalo');
       }
 
-      const limit = pLimit(5); // Limita a 5 lotes simultâneos
-      const batchSize = 15; // Tamanho do lote
-      const batches = [];
+      // Otimização: se filtro por código específico, buscar apenas essa estação
+      const isSingleStation = filters.codigo && wl.length === 1;
 
-      for (let i = 0; i < wl.length; i += batchSize) {
-        batches.push(wl.slice(i, i + batchSize));
-      }
+      if (isSingleStation) {
+        // Busca otimizada para estação única (usa cache do hidrowebHistoryService)
+        const station = wl[0];
+        try {
+          const result = await getStationHistory(station.codigo_Estacao, tipoFiltroData, dataBusca, intervalo);
+          if (result.status_estacao === 'ERRO') {
+            historicoComErro++;
+          } else {
+            historicoEstacoesConsultadas++;
+            if ((result.items || []).length > 0) historicoComItens++;
+            if ((result.items || []).some(it => (it.Data_Hora_Medicao || '').slice(0, 10) === dataBusca)) {
+              historicoComRegistroNoDia++;
+            }
+          }
+          Object.assign(station, { historico: result });
+        } catch (error) {
+          console.error(`[ERROR] Failed to fetch history for station: ${station.codigo_Estacao}`, error.message);
+          historicoComErro++;
+          Object.assign(station, { historico: { status_estacao: 'ERRO' } });
+        }
+        estacoes = [station];
+      } else {
+        // Busca em lote para múltiplas estações
+        const limit = pLimit(5); // Limita a 5 lotes simultâneos
+        const batchSize = 10; // Tamanho do lote
+        const batches = [];
 
-      estacoes = await Promise.all(
-        batches.map(batch =>
-          limit(async () => {
-            const batchResults = await fetchStationHistoryBatch(batch, tipoFiltroData, dataBusca, intervalo);
-            batchResults.forEach((result, index) => {
-              const station = batch[index];
-              if (result.status_estacao === 'ERRO') {
-                historicoComErro++;
-              } else {
-                historicoEstacoesConsultadas++;
-                if ((result.items || []).length > 0) historicoComItens++;
-                if ((result.items || []).some(it => (it.Data_Hora_Medicao || '').slice(0, 10) === dataBusca)) {
-                  historicoComRegistroNoDia++;
+        for (let i = 0; i < wl.length; i += batchSize) {
+          batches.push(wl.slice(i, i + batchSize));
+        }
+
+        estacoes = await Promise.all(
+          batches.map(batch =>
+            limit(async () => {
+              const batchResults = await fetchStationHistoryBatch(batch, tipoFiltroData, dataBusca, intervalo);
+              batchResults.forEach((result, index) => {
+                const station = batch[index];
+                if (result.status_estacao === 'ERRO') {
+                  historicoComErro++;
+                } else {
+                  historicoEstacoesConsultadas++;
+                  if ((result.items || []).length > 0) historicoComItens++;
+                  if ((result.items || []).some(it => (it.Data_Hora_Medicao || '').slice(0, 10) === dataBusca)) {
+                    historicoComRegistroNoDia++;
+                  }
                 }
-              }
-              Object.assign(station, { historico: result });
-            });
-            return batch;
-          })
-        )
-      ).then(results => results.flat());
+                Object.assign(station, { historico: result });
+              });
+              return batch;
+            })
+          )
+        ).then(results => results.flat());
+      }
     }
 
     console.log(

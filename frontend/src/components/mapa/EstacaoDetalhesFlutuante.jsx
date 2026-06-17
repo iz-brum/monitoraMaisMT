@@ -9,7 +9,7 @@ import GraficoCard from '@components/dashboard/GraficoCard'
 void GraficoCard
 import { FormControl, InputLabel, Select, MenuItem } from '@mui/material';
 import Loader from '@components/common/Loader';
-import { buscarHistoricoEstacao } from '@services/anaService';
+import { buscarHistoricoEstacao, getDataBuscaGMT3 } from '@services/anaService';
 import { useAnaDados } from '@context/AnaDadosContext';
 
 // Componente para dados básicos da estação
@@ -136,65 +136,65 @@ function MedicoesEstacao({ estacao, onClose }) {
   return (
     <div className="estacao-medicoes-detalhadas">
       <div className="medicoes-stack">
-    {/* Card de Nível */}
-    <div className="medicao-card nivel">
-      <div className="medicao-content">
-        <div className="medicao-text">
-          <div className="medicao-header">
-            <span className="medicao-icon">📈</span>
-            <h4>Nível d'Água</h4>
-          </div>
-          <div className="medicao-info">
-            Medição de altura da água
+        {/* Card de Nível */}
+        <div className="medicao-card nivel">
+          <div className="medicao-content">
+            <div className="medicao-text">
+              <div className="medicao-header">
+                <span className="medicao-icon">📈</span>
+                <h4>Nível d'Água</h4>
+              </div>
+              <div className="medicao-info">
+                Medição de altura da água
+              </div>
+            </div>
+            <div className="medicao-valor">
+              {formatarNumero(nivel?.ultima, 'cm')}
+            </div>
           </div>
         </div>
-        <div className="medicao-valor">
-          {formatarNumero(nivel?.ultima, 'cm')}
-        </div>
-      </div>
-    </div>
 
-    {/* Card de Vazão */}
-    <div className="medicao-card vazao">
-      <div className="medicao-content">
-        <div className="medicao-text">
-          <div className="medicao-header">
-            <span className="medicao-icon">💦</span>
-            <h4>Vazão</h4>
-          </div>
-          <div className="medicao-info">
-            Volume de água por segundo
+        {/* Card de Vazão */}
+        <div className="medicao-card vazao">
+          <div className="medicao-content">
+            <div className="medicao-text">
+              <div className="medicao-header">
+                <span className="medicao-icon">💦</span>
+                <h4>Vazão</h4>
+              </div>
+              <div className="medicao-info">
+                Volume de água por segundo
+              </div>
+            </div>
+            <div className="medicao-valor">
+              {formatarNumero(vazao?.ultima, 'm³/s')}
+            </div>
           </div>
         </div>
-        <div className="medicao-valor">
-          {formatarNumero(vazao?.ultima, 'm³/s')}
-        </div>
-      </div>
-    </div>
 
-    {/* Card de Chuva Acumulada */}
-    <div className="medicao-card chuva">
-      <div className="medicao-content">
-        <div className="medicao-text">
-          <div className="medicao-header">
-            <span className="medicao-icon">🌧️</span>
-            <h4>Chuva Acumulada</h4>
-          </div>
-          <div className="medicao-info">
-            Últimas 24 horas
-          </div>
-        </div>
-        <div className="medicao-valor">
-          {formatarNumero(chuva?.acumulada, 'mm')}
-          {/* {chuva?.qualidade?.status !== 'Bom' && (
+        {/* Card de Chuva Acumulada */}
+        <div className="medicao-card chuva">
+          <div className="medicao-content">
+            <div className="medicao-text">
+              <div className="medicao-header">
+                <span className="medicao-icon">🌧️</span>
+                <h4>Chuva Acumulada</h4>
+              </div>
+              <div className="medicao-info">
+                Últimas 24 horas
+              </div>
+            </div>
+            <div className="medicao-valor">
+              {formatarNumero(chuva?.acumulada, 'mm')}
+              {/* {chuva?.qualidade?.status !== 'Bom' && (
             <div className={`medicao-alerta status-${chuva.qualidade.status?.toLowerCase()}`}>
               ⚠️ Qualidade: {chuva.qualidade.status}
             </div>
           )} */}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
 
       {/* Informações de Data */}
       <div className="timestamp-container">
@@ -331,6 +331,7 @@ export default function EstacaoAnaDetalhesFlutuante({ estacao, onFechar, leaflet
       onClose={handleFecharHUD}
       className={panelClass}
       initialPosition={{ x: 120, y: 80 }}
+      resizable={historicoAtivo}
     >
       <HUDDinamico
         abas={abasVisiveis}
@@ -402,7 +403,7 @@ function AbaHistorico({ estacao, onHistoricoVazio }) {
       setErro(null);
 
       try {
-        const dataAtual = new Date().toISOString().split('T')[0]; // Data atual no formato 'YYYY-MM-DD'
+        const dataAtual = getDataBuscaGMT3(); // Data atual no formato 'YYYY-MM-DD' em GMT-3
         const historico = await buscarHistoricoEstacao(
           estacao.codigo_Estacao,
           'DATA_LEITURA',

@@ -25,7 +25,7 @@ import FireService from '#firms_services/FireService.js';
  *
  * Serviço para geocodificação de coordenadas e enriquecimento dos dados de focos com informações de localização.
  */
-import MapboxReverseGeocoder from '#mapbox_services/MapboxReverseGeocoder.js';
+// import MapboxReverseGeocoder from '#mapbox_services/MapboxReverseGeocoder.js';
 // VERIFICAR FUTURAMENTE A TROCA PELO NOMINATIM
 import { batchGeoJsonReverseGeocode } from '#mapbox_services/GeoJsonReverseGeocoder.js';
 // POSSIVEL TROCAR POR BATCH GEOJSON REVERSE GEOCODER LOCAL
@@ -40,7 +40,7 @@ import FireStatsService from '#firms_services/FireStatsService.js';
 import { calculateFireRadiativePowerMetrics } from '#firms_services/stats/frp.js';
 import { aggregateBrightnessTemperatureData } from '#firms_services/stats/temperatures.js';
 import { validateDateRange, DATE_CONFIG } from '#firms_utils/dateValidation.js';
-import { debugLog, debugJsonLog } from "#backend_utils/debugLog.js";
+import { debugLog } from "#backend_utils/debugLog.js";
 import { CacheCore } from '#firms_utils/CacheCore.js';
 
 const { fireStatsCache, gerarChaveFireStats, isAtivo: isCacheAtivo } = CacheCore;
@@ -468,7 +468,7 @@ export default class FireController {
    * @returns {number} Total de focos ou N/A
    */
   static extrairTotalFocos(metadados) {
-    return metadados.totalFocos || 'N/A';
+    return typeof metadados.totalFocos === 'number' ? metadados.totalFocos : 'N/A';
   }
 
   /**
@@ -485,7 +485,7 @@ export default class FireController {
   }
 
   static #isValidoPositivo(val) {
-    return typeof val === 'number' && val > 0;
+    return typeof val === 'number' && val >= 0;
   }
 
   /**

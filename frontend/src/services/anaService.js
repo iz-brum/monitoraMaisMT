@@ -3,7 +3,7 @@
 import { montarUrl } from '../shared/utils/apiHelpers.js';
 
 // Utilitário para data GMT-3 (Brasília)
-function getDataBuscaGMT3() {
+export function getDataBuscaGMT3() {
   const now = new Date();
   // GMT-3 = UTC-3, então soma 3 horas ao UTC
   const gmt3 = new Date(now.getTime() - (now.getTimezoneOffset() + 180) * 60000);

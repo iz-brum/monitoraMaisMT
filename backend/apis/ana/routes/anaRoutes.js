@@ -41,11 +41,7 @@ router.get('/lista', listStations);
  */
 router.get('/estatisticas/medias-diarias/:uf/:dias', getStateDailyAveragesSeries);
 
-/**
- * Rota GET /estatisticas/dashboard
- * Obtém estatísticas resumidas para o dashboard.
- */
-// router.get('/estatisticas/dashboard', getDashboardStats);
+
 
 /**
  * Exporta o roteador configurado para uso no módulo principal da aplicação.

@@ -1,0 +1,5252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="300">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 20px; background: #f5f7fa; color: #333; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Header com status do pipeline */
+        .header { background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%); color: white; padding: 25px; border-radius: 12px; margin-bottom: 25px; }
+        .header h1 { margin: 0 0 10px 0; }
+        .timestamp { font-size: 12px; opacity: 0.9; margin-bottom: 15px; }
+        .pipeline-status { display: inline-block; padding: 6px 15px; border-radius: 20px; font-weight: bold; background: #f44336; color: white; }
+        
+        /* Dashboard cards */
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 4px solid #1a73e8; }
+        .card .val { font-size: 28px; font-weight: bold; color: #1a73e8; display: block; margin-top: 10px; }
+        .card .label { font-size: 13px; color: #666; text-transform: uppercase; }
+        
+        /* Tabelas */
+        table { width: 100%; border-collapse: collapse; background: white; margin-bottom: 30px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #e0e0e0; padding: 12px; text-align: left; }
+        th { background: #f5f5f5; font-weight: 600; }
+        tr:hover { background: #f9f9f9; }
+        h2 { border-left: 5px solid #1a73e8; padding-left: 15px; margin-top: 30px; margin-bottom: 20px; color: #333; }
+        h3 { margin: 20px 0 10px 0; color: #555; }
+        
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .badge-critical { background: #f44336; color: white; }
+        .badge-warning { background: #ff9800; color: white; }
+        .badge-healthy { background: #4caf50; color: white; }
+        
+        .footer { text-align: center; margin-top: 40px; padding: 20px; color: #999; font-size: 12px; border-top: 1px solid #e0e0e0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Monitora+MT - Relatório de Inteligência Hidrológica</h1>
+            <div class="timestamp">Gerado em: 15/06/2026, 09:29:12</div>
+            <div class="pipeline-status">CRITICAL - ⚠️ CRÍTICO: Consumer atrasado 70 minutos</div>
+        </div>
+
+        <!-- Métricas do Pipeline Kafka -->
+        <div class="dashboard">
+            <div class="card">
+                <div class="label">📨 Mensagens (última hora)</div>
+                <div class="val">390</div>
+            </div>
+            <div class="card">
+                <div class="label">⏱️ Kafka Consumer Lag (P95)</div>
+                <div class="val">357s</div>
+                <div style="font-size: 12px; color: #666;">Máx: 70 min</div>
+            </div>
+            <div class="card">
+                <div class="label">🏭 Estações Ativas (24h)</div>
+                <div class="val">300</div>
+                <div style="font-size: 12px;">de 996 total</div>
+            </div>
+            <div class="card">
+                <div class="label">⚠️ Estações Offline</div>
+                <div class="val" style="color: #f44336">15</div>
+                <div style="font-size: 12px;">sem dados >2h</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <div class="label">🔄 Extractor Lag (médio)</div>
+                <div class="val">39.43 min</div>
+                <div style="font-size: 12px;">Máx: 2028.68 min</div>
+            </div>
+            <div class="card">
+                <div class="label">📊 Total Registros (24h)</div>
+                <div class="val">8052</div>
+            </div>
+            <div class="card">
+                <div class="label">📈 Taxa de Atraso Kafka</div>
+                <div class="val">32</div>
+                <div style="font-size: 12px;">msgs atrasadas >10min</div>
+            </div>
+            <div class="card">
+                <div class="label">✅ Estações Ativas (15d)</div>
+                <div class="val">332</div>
+            </div>
+        </div>
+
+        <h2>❌ Estações Offline (>2h sem dados)</h2>
+        
+        <table>
+            <thead><tr><th>Código</th><th>Estação</th><th>Município</th><th>Último Dado</th><th>Offline (h)</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr>
+                <td><strong>66131050</strong></td>
+                <td>Rio Ararão - Tangará da Serra</td>
+                <td>TANGARÁ DA SERRA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>1159002</strong></td>
+                <td>PCH JUINA MONTANTE 2</td>
+                <td>JUÍNA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>1456003</strong></td>
+                <td>NORTELÂNDIA</td>
+                <td>NORTELÂNDIA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>1453000</strong></td>
+                <td>PASSAGEM DA BR-309</td>
+                <td>PARANATINGA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>1551005</strong></td>
+                <td>ARAGUAIANA</td>
+                <td>ARAGUAIANA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>66071490</strong></td>
+                <td>Rio Jauru - Figueirópolis DOeste</td>
+                <td>FIGUEIRÓPOLIS D'OESTE</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>66131000</strong></td>
+                <td>Córrego Queima-Pé - Tangará da Serra</td>
+                <td>TANGARÁ DA SERRA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>66020000</strong></td>
+                <td>Rio Sepotuba - Ponte de acesso a Pecuama</td>
+                <td>TANGARÁ DA SERRA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>66006001</strong></td>
+                <td>Rio Santana - Nortelândia</td>
+                <td>NORTELÂNDIA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>1753008</strong></td>
+                <td>PCH LAJARI MONTANTE</td>
+                <td>ALTO TAQUARI</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>1654011</strong></td>
+                <td>PCH SÃO LOURENÇO JUSANTE</td>
+                <td>JUSCIMEIRA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>1558021</strong></td>
+                <td>ARAPUTANGA</td>
+                <td>ARAPUTANGA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>1056004</strong></td>
+                <td>PCH CABEÇA DE BOI MONTANTE 1</td>
+                <td>JUARA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>9570001</strong></td>
+                <td>UHE SÃO MANOEL RIO APUICÁS</td>
+                <td>APIACÁS</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr>
+            <tr>
+                <td><strong>1452004</strong></td>
+                <td>ÁGUA BOA</td>
+                <td>ÁGUA BOA</td>
+                <td>Nunca</td>
+                <td style="color: #ff9800">0h</td>
+                <td><span style="background: #ff9800; color: white; padding: 2px 8px; border-radius: 4px;">NUNCA_RECEBEU</span></td>
+            </tr></tbody>
+        </table>
+        
+
+        <h2>📈 Throughput do Pipeline (últimas 12 horas)</h2>
+        <table>
+            <thead><tr><th>Hora</th><th>Mensagens</th><th>Estações</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr>
+                <td>15/06/2026, 09:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">246</td>
+                <td>127</td>
+                <td>✅ Normal</td>
+            </tr>
+            <tr>
+                <td>15/06/2026, 08:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">427</td>
+                <td>219</td>
+                <td>✅ Normal</td>
+            </tr>
+            <tr>
+                <td>15/06/2026, 07:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">410</td>
+                <td>199</td>
+                <td>✅ Normal</td>
+            </tr>
+            <tr>
+                <td>15/06/2026, 06:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">252</td>
+                <td>143</td>
+                <td>✅ Normal</td>
+            </tr>
+            <tr>
+                <td>15/06/2026, 05:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">365</td>
+                <td>200</td>
+                <td>✅ Normal</td>
+            </tr>
+            <tr>
+                <td>15/06/2026, 04:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">464</td>
+                <td>219</td>
+                <td>✅ Normal</td>
+            </tr>
+            <tr>
+                <td>15/06/2026, 03:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">211</td>
+                <td>101</td>
+                <td>✅ Normal</td>
+            </tr>
+            <tr>
+                <td>15/06/2026, 02:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">381</td>
+                <td>210</td>
+                <td>✅ Normal</td>
+            </tr>
+            <tr>
+                <td>15/06/2026, 01:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">419</td>
+                <td>197</td>
+                <td>✅ Normal</td>
+            </tr>
+            <tr>
+                <td>15/06/2026, 00:00:00</td>
+                <td style="font-weight: bold; color: #4caf50">174</td>
+                <td>94</td>
+                <td>✅ Normal</td>
+            </tr></tbody>
+        </table>
+
+        <h2>⚠️ Sensores Possivelmente Travados</h2>
+        <table>
+            <thead><tr><th>Estação</th><th>Valor Constante</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>66260006</strong></td>
+                <td>NaN m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>17099000</strong></td>
+                <td>NaN m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>26310000</strong></td>
+                <td>NaN m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>66064000</strong></td>
+                <td>NaN m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>1258006</strong></td>
+                <td>NaN m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>1055005</strong></td>
+                <td>NaN m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>15121400</strong></td>
+                <td>NaN m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>66162000</strong></td>
+                <td>2.74 m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>66007000</strong></td>
+                <td>NaN m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table>
+            <tr style="border-left: 5px solid #ff9800;">
+                <td><strong>1357013</strong></td>
+                <td>NaN m</td>
+                <td style="color: #d32f2f; font-weight: bold;">Sinal Constante</td>
+            </table></tbody>
+        </table>
+
+        <h2>👥 Detalhe de Estações Gêmeas</h2>
+        <table>
+            <thead><tr><th>#</th><th>Grupo</th><th>Qtde</th><th>Transmissoras</th><th>Espelhos</th></tr></thead>
+            <tbody>
+            <tr >
+                <td>1</td>
+                <td><strong>17395900</strong></td>
+                <td>4</td>
+                <td>17395900</td>
+                <td>9570001</td>
+            </tr>
+            <tr >
+                <td>2</td>
+                <td><strong>66064000</strong></td>
+                <td>4</td>
+                <td>66064000</td>
+                <td>1557007</td>
+            </tr>
+            <tr >
+                <td>3</td>
+                <td><strong>17410100</strong></td>
+                <td>4</td>
+                <td>17410100</td>
+                <td>8570000</td>
+            </tr>
+            <tr >
+                <td>4</td>
+                <td><strong>1057002</strong></td>
+                <td>4</td>
+                <td>1057002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>5</td>
+                <td><strong>26350000</strong></td>
+                <td>3</td>
+                <td>26350000</td>
+                <td>1150001</td>
+            </tr>
+            <tr >
+                <td>6</td>
+                <td><strong>24500000</strong></td>
+                <td>3</td>
+                <td>24500000</td>
+                <td>1653000</td>
+            </tr>
+            <tr >
+                <td>7</td>
+                <td><strong>18428000</strong></td>
+                <td>3</td>
+                <td>18428000</td>
+                <td>1252000</td>
+            </tr>
+            <tr >
+                <td>8</td>
+                <td><strong>17277000</strong></td>
+                <td>3</td>
+                <td>17277000</td>
+                <td>1255003</td>
+            </tr>
+            <tr >
+                <td>9</td>
+                <td><strong>17273100</strong></td>
+                <td>3</td>
+                <td>17273100</td>
+                <td>1155002</td>
+            </tr>
+            <tr >
+                <td>10</td>
+                <td><strong>15753900</strong></td>
+                <td>3</td>
+                <td>15753900</td>
+                <td>1059001,1059002</td>
+            </tr>
+            <tr >
+                <td>11</td>
+                <td><strong>66380000</strong></td>
+                <td>3</td>
+                <td>66380000</td>
+                <td>1554008</td>
+            </tr>
+            <tr >
+                <td>12</td>
+                <td><strong>66270000</strong></td>
+                <td>3</td>
+                <td>66270000</td>
+                <td>1556020</td>
+            </tr>
+            <tr >
+                <td>13</td>
+                <td><strong>66223701</strong></td>
+                <td>3</td>
+                <td>66223701</td>
+                <td>1556021</td>
+            </tr>
+            <tr >
+                <td>14</td>
+                <td><strong>66056000</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1557006</td>
+            </tr>
+            <tr >
+                <td>15</td>
+                <td><strong>1056003</strong></td>
+                <td>2</td>
+                <td>1056003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>16</td>
+                <td><strong>1056005</strong></td>
+                <td>2</td>
+                <td>1056005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>17</td>
+                <td><strong>1154007</strong></td>
+                <td>2</td>
+                <td>1154007</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>18</td>
+                <td><strong>1257005</strong></td>
+                <td>2</td>
+                <td>1257005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>19</td>
+                <td><strong>1358012</strong></td>
+                <td>2</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>20</td>
+                <td><strong>1452005</strong></td>
+                <td>2</td>
+                <td>1452005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>21</td>
+                <td><strong>1453005</strong></td>
+                <td>2</td>
+                <td>1453005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>22</td>
+                <td><strong>1453006</strong></td>
+                <td>2</td>
+                <td>1453006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>23</td>
+                <td><strong>1456020</strong></td>
+                <td>2</td>
+                <td>1456020</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>24</td>
+                <td><strong>1457005</strong></td>
+                <td>2</td>
+                <td>1457005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>25</td>
+                <td><strong>15043000</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1558007</td>
+            </tr>
+            <tr >
+                <td>26</td>
+                <td><strong>15044100</strong></td>
+                <td>2</td>
+                <td>15044100</td>
+                <td>1558012</td>
+            </tr>
+            <tr >
+                <td>27</td>
+                <td><strong>15046000</strong></td>
+                <td>2</td>
+                <td>15046000</td>
+                <td>1559010</td>
+            </tr>
+            <tr >
+                <td>28</td>
+                <td><strong>15046050</strong></td>
+                <td>2</td>
+                <td>15046050</td>
+                <td>1559011</td>
+            </tr>
+            <tr >
+                <td>29</td>
+                <td><strong>15050000</strong></td>
+                <td>2</td>
+                <td>15050000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>30</td>
+                <td><strong>15120002</strong></td>
+                <td>2</td>
+                <td>15120002</td>
+                <td>1559012</td>
+            </tr>
+            <tr >
+                <td>31</td>
+                <td><strong>15121000</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1459004</td>
+            </tr>
+            <tr >
+                <td>32</td>
+                <td><strong>15121400</strong></td>
+                <td>2</td>
+                <td>15121400</td>
+                <td>1459005</td>
+            </tr>
+            <tr >
+                <td>33</td>
+                <td><strong>15122000</strong></td>
+                <td>2</td>
+                <td>15122000</td>
+                <td>1359013</td>
+            </tr>
+            <tr >
+                <td>34</td>
+                <td><strong>15123000</strong></td>
+                <td>2</td>
+                <td>15123000</td>
+                <td>1359008</td>
+            </tr>
+            <tr >
+                <td>35</td>
+                <td><strong>15123080</strong></td>
+                <td>2</td>
+                <td>15123080</td>
+                <td>1360005</td>
+            </tr>
+            <tr >
+                <td>36</td>
+                <td><strong>15124600</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1359021</td>
+            </tr>
+            <tr >
+                <td>37</td>
+                <td><strong>1552011</strong></td>
+                <td>2</td>
+                <td>1552011</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>38</td>
+                <td><strong>1556002</strong></td>
+                <td>2</td>
+                <td>1556002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>39</td>
+                <td><strong>1557005</strong></td>
+                <td>2</td>
+                <td>1557005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>40</td>
+                <td><strong>15710000</strong></td>
+                <td>2</td>
+                <td>15710000</td>
+                <td>1159002</td>
+            </tr>
+            <tr >
+                <td>41</td>
+                <td><strong>15720000</strong></td>
+                <td>2</td>
+                <td>15720000</td>
+                <td>1159003</td>
+            </tr>
+            <tr >
+                <td>42</td>
+                <td><strong>15740000</strong></td>
+                <td>2</td>
+                <td>15740000</td>
+                <td>1159001</td>
+            </tr>
+            <tr >
+                <td>43</td>
+                <td><strong>15747900</strong></td>
+                <td>2</td>
+                <td>15747900</td>
+                <td>1059008</td>
+            </tr>
+            <tr >
+                <td>44</td>
+                <td><strong>15750500</strong></td>
+                <td>2</td>
+                <td>15750500</td>
+                <td>1059004</td>
+            </tr>
+            <tr >
+                <td>45</td>
+                <td><strong>15750550</strong></td>
+                <td>2</td>
+                <td>15750550</td>
+                <td>1059006</td>
+            </tr>
+            <tr >
+                <td>46</td>
+                <td><strong>15750575</strong></td>
+                <td>2</td>
+                <td>15750575</td>
+                <td>1059009</td>
+            </tr>
+            <tr >
+                <td>47</td>
+                <td><strong>15750600</strong></td>
+                <td>2</td>
+                <td>15750600</td>
+                <td>1059007</td>
+            </tr>
+            <tr >
+                <td>48</td>
+                <td><strong>1654007</strong></td>
+                <td>2</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>49</td>
+                <td><strong>1655005</strong></td>
+                <td>2</td>
+                <td>1655005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>50</td>
+                <td><strong>1656001</strong></td>
+                <td>2</td>
+                <td>1656001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>51</td>
+                <td><strong>1656006</strong></td>
+                <td>2</td>
+                <td>1656006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>52</td>
+                <td><strong>17090400</strong></td>
+                <td>2</td>
+                <td>17090400</td>
+                <td>1359004</td>
+            </tr>
+            <tr >
+                <td>53</td>
+                <td><strong>17090500</strong></td>
+                <td>2</td>
+                <td>17090500</td>
+                <td>1359005</td>
+            </tr>
+            <tr >
+                <td>54</td>
+                <td><strong>17090550</strong></td>
+                <td>2</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>55</td>
+                <td><strong>17090600</strong></td>
+                <td>2</td>
+                <td>17090600</td>
+                <td>1359002</td>
+            </tr>
+            <tr >
+                <td>56</td>
+                <td><strong>17090700</strong></td>
+                <td>2</td>
+                <td>17090700</td>
+                <td>1359019</td>
+            </tr>
+            <tr >
+                <td>57</td>
+                <td><strong>17091030</strong></td>
+                <td>2</td>
+                <td>17091030</td>
+                <td>1359006</td>
+            </tr>
+            <tr >
+                <td>58</td>
+                <td><strong>17091035</strong></td>
+                <td>2</td>
+                <td>17091035</td>
+                <td>1359020</td>
+            </tr>
+            <tr >
+                <td>59</td>
+                <td><strong>17091045</strong></td>
+                <td>2</td>
+                <td>17091045</td>
+                <td>1359007</td>
+            </tr>
+            <tr >
+                <td>60</td>
+                <td><strong>17091048</strong></td>
+                <td>2</td>
+                <td>17091048</td>
+                <td>1359012</td>
+            </tr>
+            <tr >
+                <td>61</td>
+                <td><strong>17091090</strong></td>
+                <td>2</td>
+                <td>17091090</td>
+                <td>1358009</td>
+            </tr>
+            <tr >
+                <td>62</td>
+                <td><strong>17091095</strong></td>
+                <td>2</td>
+                <td>17091095</td>
+                <td>1358010</td>
+            </tr>
+            <tr >
+                <td>63</td>
+                <td><strong>17091097</strong></td>
+                <td>2</td>
+                <td>17091097</td>
+                <td>1258004</td>
+            </tr>
+            <tr >
+                <td>64</td>
+                <td><strong>17091099</strong></td>
+                <td>2</td>
+                <td>17091099</td>
+                <td>1258003</td>
+            </tr>
+            <tr >
+                <td>65</td>
+                <td><strong>17091130</strong></td>
+                <td>2</td>
+                <td>17091130</td>
+                <td>1359009</td>
+            </tr>
+            <tr >
+                <td>66</td>
+                <td><strong>17091150</strong></td>
+                <td>2</td>
+                <td>17091150</td>
+                <td>1359010</td>
+            </tr>
+            <tr >
+                <td>67</td>
+                <td><strong>17091170</strong></td>
+                <td>2</td>
+                <td>17091170</td>
+                <td>1359011</td>
+            </tr>
+            <tr >
+                <td>68</td>
+                <td><strong>17091180</strong></td>
+                <td>2</td>
+                <td>17091180</td>
+                <td>1358016</td>
+            </tr>
+            <tr >
+                <td>69</td>
+                <td><strong>17091190</strong></td>
+                <td>2</td>
+                <td>17091190</td>
+                <td>1359022</td>
+            </tr>
+            <tr >
+                <td>70</td>
+                <td><strong>17091200</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1358015</td>
+            </tr>
+            <tr >
+                <td>71</td>
+                <td><strong>17091210</strong></td>
+                <td>2</td>
+                <td>17091210</td>
+                <td>1359017</td>
+            </tr>
+            <tr >
+                <td>72</td>
+                <td><strong>17091310</strong></td>
+                <td>2</td>
+                <td>17091310</td>
+                <td>1359016</td>
+            </tr>
+            <tr >
+                <td>73</td>
+                <td><strong>17091400</strong></td>
+                <td>2</td>
+                <td>17091400</td>
+                <td>1358006</td>
+            </tr>
+            <tr >
+                <td>74</td>
+                <td><strong>17091410</strong></td>
+                <td>2</td>
+                <td>17091410</td>
+                <td>1359018</td>
+            </tr>
+            <tr >
+                <td>75</td>
+                <td><strong>17091450</strong></td>
+                <td>2</td>
+                <td>17091450</td>
+                <td>1358008</td>
+            </tr>
+            <tr >
+                <td>76</td>
+                <td><strong>17091508</strong></td>
+                <td>2</td>
+                <td>17091508</td>
+                <td>1358019</td>
+            </tr>
+            <tr >
+                <td>77</td>
+                <td><strong>17091546</strong></td>
+                <td>2</td>
+                <td>17091546</td>
+                <td>1357014</td>
+            </tr>
+            <tr >
+                <td>78</td>
+                <td><strong>17091550</strong></td>
+                <td>2</td>
+                <td>17091550</td>
+                <td>1358017</td>
+            </tr>
+            <tr >
+                <td>79</td>
+                <td><strong>17091600</strong></td>
+                <td>2</td>
+                <td>17091600</td>
+                <td>1358013</td>
+            </tr>
+            <tr >
+                <td>80</td>
+                <td><strong>17092800</strong></td>
+                <td>2</td>
+                <td>17092800</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>81</td>
+                <td><strong>17092850</strong></td>
+                <td>2</td>
+                <td>17092850</td>
+                <td>1258005</td>
+            </tr>
+            <tr >
+                <td>82</td>
+                <td><strong>17092960</strong></td>
+                <td>2</td>
+                <td>17092960</td>
+                <td>1258002</td>
+            </tr>
+            <tr >
+                <td>83</td>
+                <td><strong>17093010</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1158005</td>
+            </tr>
+            <tr >
+                <td>84</td>
+                <td><strong>17093020</strong></td>
+                <td>2</td>
+                <td>17093020</td>
+                <td>1158006</td>
+            </tr>
+            <tr >
+                <td>85</td>
+                <td><strong>17093400</strong></td>
+                <td>2</td>
+                <td>17093400</td>
+                <td>1357007</td>
+            </tr>
+            <tr >
+                <td>86</td>
+                <td><strong>17093500</strong></td>
+                <td>2</td>
+                <td>17093500</td>
+                <td>1357004</td>
+            </tr>
+            <tr >
+                <td>87</td>
+                <td><strong>17093700</strong></td>
+                <td>2</td>
+                <td>17093700</td>
+                <td>1357005</td>
+            </tr>
+            <tr >
+                <td>88</td>
+                <td><strong>17093750</strong></td>
+                <td>2</td>
+                <td>17093750</td>
+                <td>1357010</td>
+            </tr>
+            <tr >
+                <td>89</td>
+                <td><strong>17094000</strong></td>
+                <td>2</td>
+                <td>17094000</td>
+                <td>1357009</td>
+            </tr>
+            <tr >
+                <td>90</td>
+                <td><strong>17094400</strong></td>
+                <td>2</td>
+                <td>17094400</td>
+                <td>1257004</td>
+            </tr>
+            <tr >
+                <td>91</td>
+                <td><strong>17094520</strong></td>
+                <td>2</td>
+                <td>17094520</td>
+                <td>1257002</td>
+            </tr>
+            <tr >
+                <td>92</td>
+                <td><strong>17094550</strong></td>
+                <td>2</td>
+                <td>17094550</td>
+                <td>1257003</td>
+            </tr>
+            <tr >
+                <td>93</td>
+                <td><strong>17098500</strong></td>
+                <td>2</td>
+                <td>17098500</td>
+                <td>1456011</td>
+            </tr>
+            <tr >
+                <td>94</td>
+                <td><strong>17099000</strong></td>
+                <td>2</td>
+                <td>17099000</td>
+                <td>1356006</td>
+            </tr>
+            <tr >
+                <td>95</td>
+                <td><strong>17099100</strong></td>
+                <td>2</td>
+                <td>17099100</td>
+                <td>1357011</td>
+            </tr>
+            <tr >
+                <td>96</td>
+                <td><strong>17099200</strong></td>
+                <td>2</td>
+                <td>17099200</td>
+                <td>1356012</td>
+            </tr>
+            <tr >
+                <td>97</td>
+                <td><strong>17099300</strong></td>
+                <td>2</td>
+                <td>17099300</td>
+                <td>1356013</td>
+            </tr>
+            <tr >
+                <td>98</td>
+                <td><strong>17099400</strong></td>
+                <td>2</td>
+                <td>17099400</td>
+                <td>1356014</td>
+            </tr>
+            <tr >
+                <td>99</td>
+                <td><strong>17099500</strong></td>
+                <td>2</td>
+                <td>17099500</td>
+                <td>1356007</td>
+            </tr>
+            <tr >
+                <td>100</td>
+                <td><strong>17120000</strong></td>
+                <td>2</td>
+                <td>17120000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>101</td>
+                <td><strong>17120050</strong></td>
+                <td>2</td>
+                <td>17120050</td>
+                <td>1157003</td>
+            </tr>
+            <tr >
+                <td>102</td>
+                <td><strong>17120200</strong></td>
+                <td>2</td>
+                <td>17120200</td>
+                <td>1157004</td>
+            </tr>
+            <tr >
+                <td>103</td>
+                <td><strong>17123000</strong></td>
+                <td>2</td>
+                <td>17123000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>104</td>
+                <td><strong>17123100</strong></td>
+                <td>2</td>
+                <td>17123100</td>
+                <td>1057004</td>
+            </tr>
+            <tr >
+                <td>105</td>
+                <td><strong>17130000</strong></td>
+                <td>2</td>
+                <td>17130000</td>
+                <td>758002</td>
+            </tr>
+            <tr >
+                <td>106</td>
+                <td><strong>17211100</strong></td>
+                <td>2</td>
+                <td>17211100</td>
+                <td>1358018</td>
+            </tr>
+            <tr >
+                <td>107</td>
+                <td><strong>17219300</strong></td>
+                <td>2</td>
+                <td>17219300</td>
+                <td>1256005</td>
+            </tr>
+            <tr >
+                <td>108</td>
+                <td><strong>17223000</strong></td>
+                <td>2</td>
+                <td>17223000</td>
+                <td>1356015</td>
+            </tr>
+            <tr >
+                <td>109</td>
+                <td><strong>17224000</strong></td>
+                <td>2</td>
+                <td>17224000</td>
+                <td>1356011</td>
+            </tr>
+            <tr >
+                <td>110</td>
+                <td><strong>17224100</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1456019</td>
+            </tr>
+            <tr >
+                <td>111</td>
+                <td><strong>17228000</strong></td>
+                <td>2</td>
+                <td>17228000</td>
+                <td>1355002</td>
+            </tr>
+            <tr >
+                <td>112</td>
+                <td><strong>17229000</strong></td>
+                <td>2</td>
+                <td>17229000</td>
+                <td>1355003</td>
+            </tr>
+            <tr >
+                <td>113</td>
+                <td><strong>17230000</strong></td>
+                <td>2</td>
+                <td>17230000</td>
+                <td>1356005</td>
+            </tr>
+            <tr >
+                <td>114</td>
+                <td><strong>17240900</strong></td>
+                <td>2</td>
+                <td>17240900</td>
+                <td>1356010</td>
+            </tr>
+            <tr >
+                <td>115</td>
+                <td><strong>17250550</strong></td>
+                <td>2</td>
+                <td>17250550</td>
+                <td>1356009</td>
+            </tr>
+            <tr >
+                <td>116</td>
+                <td><strong>17270000</strong></td>
+                <td>2</td>
+                <td>17270000</td>
+                <td>1256003</td>
+            </tr>
+            <tr >
+                <td>117</td>
+                <td><strong>17271100</strong></td>
+                <td>2</td>
+                <td>17271100</td>
+                <td>1255004</td>
+            </tr>
+            <tr >
+                <td>118</td>
+                <td><strong>17275100</strong></td>
+                <td>2</td>
+                <td>17275100</td>
+                <td>1255006</td>
+            </tr>
+            <tr >
+                <td>119</td>
+                <td><strong>17277300</strong></td>
+                <td>2</td>
+                <td>17277300</td>
+                <td>1255007</td>
+            </tr>
+            <tr >
+                <td>120</td>
+                <td><strong>17277500</strong></td>
+                <td>2</td>
+                <td>17277500</td>
+                <td>1355005</td>
+            </tr>
+            <tr >
+                <td>121</td>
+                <td><strong>17278500</strong></td>
+                <td>2</td>
+                <td>17278500</td>
+                <td>1256004</td>
+            </tr>
+            <tr >
+                <td>122</td>
+                <td><strong>17280980</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1155004</td>
+            </tr>
+            <tr >
+                <td>123</td>
+                <td><strong>17291000</strong></td>
+                <td>2</td>
+                <td>17291000</td>
+                <td>1155005</td>
+            </tr>
+            <tr >
+                <td>124</td>
+                <td><strong>17340200</strong></td>
+                <td>2</td>
+                <td>17340200</td>
+                <td>955001</td>
+            </tr>
+            <tr >
+                <td>125</td>
+                <td><strong>17343000</strong></td>
+                <td>2</td>
+                <td>17343000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>126</td>
+                <td><strong>17354000</strong></td>
+                <td>2</td>
+                <td>17354000</td>
+                <td>9540001</td>
+            </tr>
+            <tr >
+                <td>127</td>
+                <td><strong>17354450</strong></td>
+                <td>2</td>
+                <td>17354450</td>
+                <td>954006</td>
+            </tr>
+            <tr >
+                <td>128</td>
+                <td><strong>17354550</strong></td>
+                <td>2</td>
+                <td>17354550</td>
+                <td>954008</td>
+            </tr>
+            <tr >
+                <td>129</td>
+                <td><strong>17354700</strong></td>
+                <td>2</td>
+                <td>17354700</td>
+                <td>954005</td>
+            </tr>
+            <tr >
+                <td>130</td>
+                <td><strong>17354930</strong></td>
+                <td>2</td>
+                <td>17354930</td>
+                <td>954004</td>
+            </tr>
+            <tr >
+                <td>131</td>
+                <td><strong>17354970</strong></td>
+                <td>2</td>
+                <td>17354970</td>
+                <td>9540000</td>
+            </tr>
+            <tr >
+                <td>132</td>
+                <td><strong>17355000</strong></td>
+                <td>2</td>
+                <td>17355000</td>
+                <td>955000</td>
+            </tr>
+            <tr >
+                <td>133</td>
+                <td><strong>17381000</strong></td>
+                <td>2</td>
+                <td>17381000</td>
+                <td>956009</td>
+            </tr>
+            <tr >
+                <td>134</td>
+                <td><strong>17381100</strong></td>
+                <td>2</td>
+                <td>17381100</td>
+                <td>956003</td>
+            </tr>
+            <tr >
+                <td>135</td>
+                <td><strong>17381600</strong></td>
+                <td>2</td>
+                <td>17381600</td>
+                <td>956008</td>
+            </tr>
+            <tr >
+                <td>136</td>
+                <td><strong>17382125</strong></td>
+                <td>2</td>
+                <td>17382125</td>
+                <td>956007</td>
+            </tr>
+            <tr >
+                <td>137</td>
+                <td><strong>17384000</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>956006</td>
+            </tr>
+            <tr >
+                <td>138</td>
+                <td><strong>17387000</strong></td>
+                <td>2</td>
+                <td>17387000</td>
+                <td>1056004</td>
+            </tr>
+            <tr >
+                <td>139</td>
+                <td><strong>17389000</strong></td>
+                <td>2</td>
+                <td>17389000</td>
+                <td>1057003</td>
+            </tr>
+            <tr >
+                <td>140</td>
+                <td><strong>17390100</strong></td>
+                <td>2</td>
+                <td>17390100</td>
+                <td>9570000</td>
+            </tr>
+            <tr >
+                <td>141</td>
+                <td><strong>17393500</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1056006</td>
+            </tr>
+            <tr >
+                <td>142</td>
+                <td><strong>17395000</strong></td>
+                <td>2</td>
+                <td>17395000</td>
+                <td>1056002</td>
+            </tr>
+            <tr >
+                <td>143</td>
+                <td><strong>18407500</strong></td>
+                <td>2</td>
+                <td>18407500</td>
+                <td>1453007</td>
+            </tr>
+            <tr >
+                <td>144</td>
+                <td><strong>18408500</strong></td>
+                <td>2</td>
+                <td>18408500</td>
+                <td>1453003</td>
+            </tr>
+            <tr >
+                <td>145</td>
+                <td><strong>18409000</strong></td>
+                <td>2</td>
+                <td>18409000</td>
+                <td>1453000</td>
+            </tr>
+            <tr >
+                <td>146</td>
+                <td><strong>18409010</strong></td>
+                <td>2</td>
+                <td>18409010</td>
+                <td>1453011</td>
+            </tr>
+            <tr >
+                <td>147</td>
+                <td><strong>18409350</strong></td>
+                <td>2</td>
+                <td>18409350</td>
+                <td>1453008</td>
+            </tr>
+            <tr >
+                <td>148</td>
+                <td><strong>18409650</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1353003</td>
+            </tr>
+            <tr >
+                <td>149</td>
+                <td><strong>18415000</strong></td>
+                <td>2</td>
+                <td>18415000</td>
+                <td>1353002</td>
+            </tr>
+            <tr >
+                <td>150</td>
+                <td><strong>18415300</strong></td>
+                <td>2</td>
+                <td>18415300</td>
+                <td>1353004</td>
+            </tr>
+            <tr >
+                <td>151</td>
+                <td><strong>18421000</strong></td>
+                <td>2</td>
+                <td>18421000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>152</td>
+                <td><strong>18422000</strong></td>
+                <td>2</td>
+                <td>18422000</td>
+                <td>1154005</td>
+            </tr>
+            <tr >
+                <td>153</td>
+                <td><strong>18422400</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1354004</td>
+            </tr>
+            <tr >
+                <td>154</td>
+                <td><strong>18422500</strong></td>
+                <td>2</td>
+                <td>18422500</td>
+                <td>1354003</td>
+            </tr>
+            <tr >
+                <td>155</td>
+                <td><strong>18422600</strong></td>
+                <td>2</td>
+                <td>18422600</td>
+                <td>1254006</td>
+            </tr>
+            <tr >
+                <td>156</td>
+                <td><strong>18425200</strong></td>
+                <td>2</td>
+                <td>18425200</td>
+                <td>1154006</td>
+            </tr>
+            <tr >
+                <td>157</td>
+                <td><strong>18426200</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1352005</td>
+            </tr>
+            <tr >
+                <td>158</td>
+                <td><strong>18435000</strong></td>
+                <td>2</td>
+                <td>18435000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>159</td>
+                <td><strong>24035000</strong></td>
+                <td>2</td>
+                <td>24035000</td>
+                <td>1753005</td>
+            </tr>
+            <tr >
+                <td>160</td>
+                <td><strong>24051000</strong></td>
+                <td>2</td>
+                <td>24051000</td>
+                <td>1753006</td>
+            </tr>
+            <tr >
+                <td>161</td>
+                <td><strong>24055000</strong></td>
+                <td>2</td>
+                <td>24055000</td>
+                <td>1753007</td>
+            </tr>
+            <tr >
+                <td>162</td>
+                <td><strong>24179090</strong></td>
+                <td>2</td>
+                <td>24179090</td>
+                <td>1652007</td>
+            </tr>
+            <tr >
+                <td>163</td>
+                <td><strong>24180050</strong></td>
+                <td>2</td>
+                <td>24180050</td>
+                <td>1652006</td>
+            </tr>
+            <tr >
+                <td>164</td>
+                <td><strong>24180080</strong></td>
+                <td>2</td>
+                <td>24180080</td>
+                <td>1652004</td>
+            </tr>
+            <tr >
+                <td>165</td>
+                <td><strong>24710000</strong></td>
+                <td>2</td>
+                <td>24710000</td>
+                <td>1652005</td>
+            </tr>
+            <tr >
+                <td>166</td>
+                <td><strong>24850000</strong></td>
+                <td>2</td>
+                <td>24850000</td>
+                <td>1551005</td>
+            </tr>
+            <tr >
+                <td>167</td>
+                <td><strong>25625000</strong></td>
+                <td>2</td>
+                <td>25625000</td>
+                <td>1450003</td>
+            </tr>
+            <tr >
+                <td>168</td>
+                <td><strong>26012750</strong></td>
+                <td>2</td>
+                <td>26012750</td>
+                <td>1451002</td>
+            </tr>
+            <tr >
+                <td>169</td>
+                <td><strong>26033600</strong></td>
+                <td>2</td>
+                <td>26033600</td>
+                <td>1554011</td>
+            </tr>
+            <tr >
+                <td>170</td>
+                <td><strong>26033650</strong></td>
+                <td>2</td>
+                <td>26033650</td>
+                <td>1554016</td>
+            </tr>
+            <tr >
+                <td>171</td>
+                <td><strong>26033700</strong></td>
+                <td>2</td>
+                <td>26033700</td>
+                <td>1554010</td>
+            </tr>
+            <tr >
+                <td>172</td>
+                <td><strong>26033800</strong></td>
+                <td>2</td>
+                <td>26033800</td>
+                <td>1554007</td>
+            </tr>
+            <tr >
+                <td>173</td>
+                <td><strong>26033900</strong></td>
+                <td>2</td>
+                <td>26033900</td>
+                <td>1554009</td>
+            </tr>
+            <tr >
+                <td>174</td>
+                <td><strong>26034600</strong></td>
+                <td>2</td>
+                <td>26034600</td>
+                <td>1553006</td>
+            </tr>
+            <tr >
+                <td>175</td>
+                <td><strong>26034700</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1553005</td>
+            </tr>
+            <tr >
+                <td>176</td>
+                <td><strong>26053100</strong></td>
+                <td>2</td>
+                <td>26053100</td>
+                <td>1453002</td>
+            </tr>
+            <tr >
+                <td>177</td>
+                <td><strong>26053120</strong></td>
+                <td>2</td>
+                <td>26053120</td>
+                <td>1453009</td>
+            </tr>
+            <tr >
+                <td>178</td>
+                <td><strong>26054000</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1453010</td>
+            </tr>
+            <tr >
+                <td>179</td>
+                <td><strong>26070000</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1251003</td>
+            </tr>
+            <tr >
+                <td>180</td>
+                <td><strong>26100000</strong></td>
+                <td>2</td>
+                <td>26100000</td>
+                <td>1452000</td>
+            </tr>
+            <tr >
+                <td>181</td>
+                <td><strong>26130000</strong></td>
+                <td>2</td>
+                <td>26130000</td>
+                <td>1552009</td>
+            </tr>
+            <tr >
+                <td>182</td>
+                <td><strong>26150000</strong></td>
+                <td>2</td>
+                <td>26150000</td>
+                <td>1451001</td>
+            </tr>
+            <tr >
+                <td>183</td>
+                <td><strong>26200000</strong></td>
+                <td>2</td>
+                <td>26200000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>184</td>
+                <td><strong>26310000</strong></td>
+                <td>2</td>
+                <td>26310000</td>
+                <td>1251004</td>
+            </tr>
+            <tr >
+                <td>185</td>
+                <td><strong>26500000</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1051002</td>
+            </tr>
+            <tr >
+                <td>186</td>
+                <td><strong>66005100</strong></td>
+                <td>2</td>
+                <td>66005100</td>
+                <td>1456016</td>
+            </tr>
+            <tr >
+                <td>187</td>
+                <td><strong>66005400</strong></td>
+                <td>2</td>
+                <td>66005400</td>
+                <td>1456013</td>
+            </tr>
+            <tr >
+                <td>188</td>
+                <td><strong>66005600</strong></td>
+                <td>2</td>
+                <td>66005600</td>
+                <td>1456014</td>
+            </tr>
+            <tr >
+                <td>189</td>
+                <td><strong>66005900</strong></td>
+                <td>2</td>
+                <td>66005900</td>
+                <td>1456015</td>
+            </tr>
+            <tr >
+                <td>190</td>
+                <td><strong>66005960</strong></td>
+                <td>2</td>
+                <td>66005960</td>
+                <td>1456017</td>
+            </tr>
+            <tr >
+                <td>191</td>
+                <td><strong>66006000</strong></td>
+                <td>2</td>
+                <td>66006000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>192</td>
+                <td><strong>66007000</strong></td>
+                <td>2</td>
+                <td>66007000</td>
+                <td>1456012</td>
+            </tr>
+            <tr >
+                <td>193</td>
+                <td><strong>66008500</strong></td>
+                <td>2</td>
+                <td>66008500</td>
+                <td>1457015</td>
+            </tr>
+            <tr >
+                <td>194</td>
+                <td><strong>66010000</strong></td>
+                <td>2</td>
+                <td>66010000</td>
+                <td>1557001</td>
+            </tr>
+            <tr >
+                <td>195</td>
+                <td><strong>66021000</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1457013</td>
+            </tr>
+            <tr >
+                <td>196</td>
+                <td><strong>66022080</strong></td>
+                <td>2</td>
+                <td>66022080</td>
+                <td>1457014</td>
+            </tr>
+            <tr >
+                <td>197</td>
+                <td><strong>66025500</strong></td>
+                <td>2</td>
+                <td>66025500</td>
+                <td>1457006</td>
+            </tr>
+            <tr >
+                <td>198</td>
+                <td><strong>66028000</strong></td>
+                <td>2</td>
+                <td>66028000</td>
+                <td>1457010</td>
+            </tr>
+            <tr >
+                <td>199</td>
+                <td><strong>66028500</strong></td>
+                <td>2</td>
+                <td>66028500</td>
+                <td>1457009</td>
+            </tr>
+            <tr >
+                <td>200</td>
+                <td><strong>66029000</strong></td>
+                <td>2</td>
+                <td>66029000</td>
+                <td>1457011</td>
+            </tr>
+            <tr >
+                <td>201</td>
+                <td><strong>66051000</strong></td>
+                <td>2</td>
+                <td>66051000</td>
+                <td>1458005</td>
+            </tr>
+            <tr >
+                <td>202</td>
+                <td><strong>66052100</strong></td>
+                <td>2</td>
+                <td>66052100</td>
+                <td>1458008</td>
+            </tr>
+            <tr >
+                <td>203</td>
+                <td><strong>66052500</strong></td>
+                <td>2</td>
+                <td>66052500</td>
+                <td>1458006</td>
+            </tr>
+            <tr >
+                <td>204</td>
+                <td><strong>66052900</strong></td>
+                <td>2</td>
+                <td>66052900</td>
+                <td>1457008</td>
+            </tr>
+            <tr >
+                <td>205</td>
+                <td><strong>66057250</strong></td>
+                <td>2</td>
+                <td>66057250</td>
+                <td>1458007</td>
+            </tr>
+            <tr >
+                <td>206</td>
+                <td><strong>66064500</strong></td>
+                <td>2</td>
+                <td>66064500</td>
+                <td>1558018</td>
+            </tr>
+            <tr >
+                <td>207</td>
+                <td><strong>66070004</strong></td>
+                <td>2</td>
+                <td>66070004</td>
+                <td>1657003</td>
+            </tr>
+            <tr >
+                <td>208</td>
+                <td><strong>66071353</strong></td>
+                <td>2</td>
+                <td>66071353</td>
+                <td>1558015</td>
+            </tr>
+            <tr >
+                <td>209</td>
+                <td><strong>66071355</strong></td>
+                <td>2</td>
+                <td>66071355</td>
+                <td>1558016</td>
+            </tr>
+            <tr >
+                <td>210</td>
+                <td><strong>66071363</strong></td>
+                <td>2</td>
+                <td>66071363</td>
+                <td>1558017</td>
+            </tr>
+            <tr >
+                <td>211</td>
+                <td><strong>66071380</strong></td>
+                <td>2</td>
+                <td>66071380</td>
+                <td>1558014</td>
+            </tr>
+            <tr >
+                <td>212</td>
+                <td><strong>66071385</strong></td>
+                <td>2</td>
+                <td>66071385</td>
+                <td>1558013</td>
+            </tr>
+            <tr >
+                <td>213</td>
+                <td><strong>66071390</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1558011</td>
+            </tr>
+            <tr >
+                <td>214</td>
+                <td><strong>66071397</strong></td>
+                <td>2</td>
+                <td>66071397</td>
+                <td>1558010</td>
+            </tr>
+            <tr >
+                <td>215</td>
+                <td><strong>66071399</strong></td>
+                <td>2</td>
+                <td>66071399</td>
+                <td>1558020</td>
+            </tr>
+            <tr >
+                <td>216</td>
+                <td><strong>66071470</strong></td>
+                <td>2</td>
+                <td>66071470</td>
+                <td>1558009</td>
+            </tr>
+            <tr >
+                <td>217</td>
+                <td><strong>66072005</strong></td>
+                <td>2</td>
+                <td>66072005</td>
+                <td>1558019</td>
+            </tr>
+            <tr >
+                <td>218</td>
+                <td><strong>66073000</strong></td>
+                <td>2</td>
+                <td>66073000</td>
+                <td>1558021</td>
+            </tr>
+            <tr >
+                <td>219</td>
+                <td><strong>66120000</strong></td>
+                <td>2</td>
+                <td>66120000</td>
+                <td>1757001</td>
+            </tr>
+            <tr >
+                <td>220</td>
+                <td><strong>66140100</strong></td>
+                <td>2</td>
+                <td>66140100</td>
+                <td>1455016</td>
+            </tr>
+            <tr >
+                <td>221</td>
+                <td><strong>66162000</strong></td>
+                <td>2</td>
+                <td>66162000</td>
+                <td>1455004</td>
+            </tr>
+            <tr >
+                <td>222</td>
+                <td><strong>66164600</strong></td>
+                <td>2</td>
+                <td>66164600</td>
+                <td>1555017</td>
+            </tr>
+            <tr >
+                <td>223</td>
+                <td><strong>66165000</strong></td>
+                <td>2</td>
+                <td>66165000</td>
+                <td>1555013</td>
+            </tr>
+            <tr >
+                <td>224</td>
+                <td><strong>66170100</strong></td>
+                <td>2</td>
+                <td>66170100</td>
+                <td>1555016</td>
+            </tr>
+            <tr >
+                <td>225</td>
+                <td><strong>66170600</strong></td>
+                <td>2</td>
+                <td>66170600</td>
+                <td>1555015</td>
+            </tr>
+            <tr >
+                <td>226</td>
+                <td><strong>66171500</strong></td>
+                <td>2</td>
+                <td>66171500</td>
+                <td>1555011</td>
+            </tr>
+            <tr >
+                <td>227</td>
+                <td><strong>66174000</strong></td>
+                <td>2</td>
+                <td>66174000</td>
+                <td>1555010</td>
+            </tr>
+            <tr >
+                <td>228</td>
+                <td><strong>66201200</strong></td>
+                <td>2</td>
+                <td>66201200</td>
+                <td>1655008</td>
+            </tr>
+            <tr >
+                <td>229</td>
+                <td><strong>66201300</strong></td>
+                <td>2</td>
+                <td>66201300</td>
+                <td>1555025</td>
+            </tr>
+            <tr >
+                <td>230</td>
+                <td><strong>66201500</strong></td>
+                <td>2</td>
+                <td>66201500</td>
+                <td>1555024</td>
+            </tr>
+            <tr >
+                <td>231</td>
+                <td><strong>66222400</strong></td>
+                <td>2</td>
+                <td>66222400</td>
+                <td>1655010</td>
+            </tr>
+            <tr >
+                <td>232</td>
+                <td><strong>66223100</strong></td>
+                <td>2</td>
+                <td>66223100</td>
+                <td>1455015</td>
+            </tr>
+            <tr >
+                <td>233</td>
+                <td><strong>66244400</strong></td>
+                <td>2</td>
+                <td>66244400</td>
+                <td>1456021</td>
+            </tr>
+            <tr >
+                <td>234</td>
+                <td><strong>66258003</strong></td>
+                <td>2</td>
+                <td>66258003</td>
+                <td>1555027</td>
+            </tr>
+            <tr >
+                <td>235</td>
+                <td><strong>66259650</strong></td>
+                <td>2</td>
+                <td>66259650</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>236</td>
+                <td><strong>66260110</strong></td>
+                <td>2</td>
+                <td>66260110</td>
+                <td>1555018</td>
+            </tr>
+            <tr >
+                <td>237</td>
+                <td><strong>66280000</strong></td>
+                <td>2</td>
+                <td>66280000</td>
+                <td>1655002</td>
+            </tr>
+            <tr >
+                <td>238</td>
+                <td><strong>66300200</strong></td>
+                <td>2</td>
+                <td>66300200</td>
+                <td>1555026</td>
+            </tr>
+            <tr >
+                <td>239</td>
+                <td><strong>66302500</strong></td>
+                <td>2</td>
+                <td>66302500</td>
+                <td>1655015</td>
+            </tr>
+            <tr >
+                <td>240</td>
+                <td><strong>66340500</strong></td>
+                <td>2</td>
+                <td>66340500</td>
+                <td>1656005</td>
+            </tr>
+            <tr >
+                <td>241</td>
+                <td><strong>66375690</strong></td>
+                <td>2</td>
+                <td>66375690</td>
+                <td>1554017</td>
+            </tr>
+            <tr >
+                <td>242</td>
+                <td><strong>66384000</strong></td>
+                <td>2</td>
+                <td>66384000</td>
+                <td>1555020</td>
+            </tr>
+            <tr >
+                <td>243</td>
+                <td><strong>66385400</strong></td>
+                <td>2</td>
+                <td>66385400</td>
+                <td>1555028</td>
+            </tr>
+            <tr >
+                <td>244</td>
+                <td><strong>66386000</strong></td>
+                <td>2</td>
+                <td>66386000</td>
+                <td>1555019</td>
+            </tr>
+            <tr >
+                <td>245</td>
+                <td><strong>66388000</strong></td>
+                <td>2</td>
+                <td>66388000</td>
+                <td>1555014</td>
+            </tr>
+            <tr >
+                <td>246</td>
+                <td><strong>66390090</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1654013</td>
+            </tr>
+            <tr >
+                <td>247</td>
+                <td><strong>66400000</strong></td>
+                <td>2</td>
+                <td>66400000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>248</td>
+                <td><strong>66400040</strong></td>
+                <td>2</td>
+                <td>66400040</td>
+                <td>1655011</td>
+            </tr>
+            <tr >
+                <td>249</td>
+                <td><strong>66400050</strong></td>
+                <td>2</td>
+                <td>66400050</td>
+                <td>1655009</td>
+            </tr>
+            <tr >
+                <td>250</td>
+                <td><strong>66400060</strong></td>
+                <td>2</td>
+                <td>66400060</td>
+                <td>1654016</td>
+            </tr>
+            <tr >
+                <td>251</td>
+                <td><strong>66400325</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1655007</td>
+            </tr>
+            <tr >
+                <td>252</td>
+                <td><strong>66400357</strong></td>
+                <td>2</td>
+                <td>66400357</td>
+                <td>1655013</td>
+            </tr>
+            <tr >
+                <td>253</td>
+                <td><strong>66400360</strong></td>
+                <td>2</td>
+                <td>66400360</td>
+                <td>1654012</td>
+            </tr>
+            <tr >
+                <td>254</td>
+                <td><strong>66400390</strong></td>
+                <td>2</td>
+                <td>66400390</td>
+                <td>1654011</td>
+            </tr>
+            <tr >
+                <td>255</td>
+                <td><strong>66400610</strong></td>
+                <td>2</td>
+                <td>66400610</td>
+                <td>1654017</td>
+            </tr>
+            <tr >
+                <td>256</td>
+                <td><strong>66420000</strong></td>
+                <td>2</td>
+                <td>66420000</td>
+                <td>1554012</td>
+            </tr>
+            <tr >
+                <td>257</td>
+                <td><strong>66420160</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1554013</td>
+            </tr>
+            <tr >
+                <td>258</td>
+                <td><strong>66420250</strong></td>
+                <td>2</td>
+                <td>66420250</td>
+                <td>1554014</td>
+            </tr>
+            <tr >
+                <td>259</td>
+                <td><strong>66425000</strong></td>
+                <td>2</td>
+                <td>66425000</td>
+                <td>1457012</td>
+            </tr>
+            <tr >
+                <td>260</td>
+                <td><strong>66429105</strong></td>
+                <td>2</td>
+                <td>66429105</td>
+                <td>1654018</td>
+            </tr>
+            <tr >
+                <td>261</td>
+                <td><strong>66430000</strong></td>
+                <td>2</td>
+                <td>66430000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>262</td>
+                <td><strong>66452500</strong></td>
+                <td>2</td>
+                <td>66452500</td>
+                <td>1654014</td>
+            </tr>
+            <tr >
+                <td>263</td>
+                <td><strong>66453000</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1654015</td>
+            </tr>
+            <tr >
+                <td>264</td>
+                <td><strong>66454800</strong></td>
+                <td>2</td>
+                <td>66454800</td>
+                <td>1654009</td>
+            </tr>
+            <tr >
+                <td>265</td>
+                <td><strong>66454900</strong></td>
+                <td>2</td>
+                <td>66454900</td>
+                <td>1654010</td>
+            </tr>
+            <tr >
+                <td>266</td>
+                <td><strong>66455900</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1655012</td>
+            </tr>
+            <tr >
+                <td>267</td>
+                <td><strong>66456050</strong></td>
+                <td>2</td>
+                <td>66456050</td>
+                <td>1655014</td>
+            </tr>
+            <tr >
+                <td>268</td>
+                <td><strong>66460000</strong></td>
+                <td>2</td>
+                <td>66460000</td>
+                <td>1655001</td>
+            </tr>
+            <tr >
+                <td>269</td>
+                <td><strong>66489000</strong></td>
+                <td>2</td>
+                <td>66489000</td>
+                <td>1754009</td>
+            </tr>
+            <tr >
+                <td>270</td>
+                <td><strong>66493000</strong></td>
+                <td>2</td>
+                <td>66493000</td>
+                <td>1754015</td>
+            </tr>
+            <tr >
+                <td>271</td>
+                <td><strong>66521000</strong></td>
+                <td>2</td>
+                <td>66521000</td>
+                <td>1754020</td>
+            </tr>
+            <tr >
+                <td>272</td>
+                <td><strong>66522000</strong></td>
+                <td>2</td>
+                <td>66522000</td>
+                <td>1754017</td>
+            </tr>
+            <tr >
+                <td>273</td>
+                <td><strong>66522100</strong></td>
+                <td>2</td>
+                <td>66522100</td>
+                <td>1754019</td>
+            </tr>
+            <tr >
+                <td>274</td>
+                <td><strong>66523000</strong></td>
+                <td>2</td>
+                <td>66523000</td>
+                <td>1754016</td>
+            </tr>
+            <tr >
+                <td>275</td>
+                <td><strong>66525100</strong></td>
+                <td>2</td>
+                <td></td>
+                <td>1754018</td>
+            </tr>
+            <tr >
+                <td>276</td>
+                <td><strong>66600000</strong></td>
+                <td>2</td>
+                <td>66600000</td>
+                <td>1755003</td>
+            </tr>
+            <tr >
+                <td>277</td>
+                <td><strong>66650000</strong></td>
+                <td>2</td>
+                <td>66650000</td>
+                <td>1756001</td>
+            </tr>
+            <tr >
+                <td>278</td>
+                <td><strong>66710000</strong></td>
+                <td>2</td>
+                <td>66710000</td>
+                <td>1756004</td>
+            </tr>
+            <tr >
+                <td>279</td>
+                <td><strong>66830000</strong></td>
+                <td>2</td>
+                <td>66830000</td>
+                <td>1753008</td>
+            </tr>
+            <tr >
+                <td>280</td>
+                <td><strong>17093600</strong></td>
+                <td>1</td>
+                <td>17093600</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>281</td>
+                <td><strong>66262000</strong></td>
+                <td>1</td>
+                <td>66262000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>282</td>
+                <td><strong>66025000</strong></td>
+                <td>1</td>
+                <td>66025000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>283</td>
+                <td><strong>1051001</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>284</td>
+                <td><strong>17094010</strong></td>
+                <td>1</td>
+                <td>17094010</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>285</td>
+                <td><strong>17094050</strong></td>
+                <td>1</td>
+                <td>17094050</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>286</td>
+                <td><strong>17094200</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>287</td>
+                <td><strong>66432000</strong></td>
+                <td>1</td>
+                <td>66432000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>288</td>
+                <td><strong>66296000</strong></td>
+                <td>1</td>
+                <td>66296000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>289</td>
+                <td><strong>66432500</strong></td>
+                <td>1</td>
+                <td>66432500</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>290</td>
+                <td><strong>17095000</strong></td>
+                <td>1</td>
+                <td>17095000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>291</td>
+                <td><strong>66029010</strong></td>
+                <td>1</td>
+                <td>66029010</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>292</td>
+                <td><strong>66050000</strong></td>
+                <td>1</td>
+                <td>66050000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>293</td>
+                <td><strong>66050500</strong></td>
+                <td>1</td>
+                <td>66050500</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>294</td>
+                <td><strong>17099130</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>295</td>
+                <td><strong>66434000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>296</td>
+                <td><strong>66052080</strong></td>
+                <td>1</td>
+                <td>66052080</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>297</td>
+                <td><strong>17099320</strong></td>
+                <td>1</td>
+                <td>17099320</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>298</td>
+                <td><strong>66052081</strong></td>
+                <td>1</td>
+                <td>66052081</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>299</td>
+                <td><strong>66313000</strong></td>
+                <td>1</td>
+                <td>66313000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>300</td>
+                <td><strong>17118000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>301</td>
+                <td><strong>17119500</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>302</td>
+                <td><strong>66435050</strong></td>
+                <td>1</td>
+                <td>66435050</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>303</td>
+                <td><strong>66052600</strong></td>
+                <td>1</td>
+                <td>66052600</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>304</td>
+                <td><strong>17120165</strong></td>
+                <td>1</td>
+                <td>17120165</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>305</td>
+                <td><strong>66052800</strong></td>
+                <td>1</td>
+                <td>66052800</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>306</td>
+                <td><strong>66341000</strong></td>
+                <td>1</td>
+                <td>66341000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>307</td>
+                <td><strong>66054000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>308</td>
+                <td><strong>17123110</strong></td>
+                <td>1</td>
+                <td>17123110</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>309</td>
+                <td><strong>1050000</strong></td>
+                <td>1</td>
+                <td>1050000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>310</td>
+                <td><strong>17200000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>311</td>
+                <td><strong>17210000</strong></td>
+                <td>1</td>
+                <td>17210000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>312</td>
+                <td><strong>66360000</strong></td>
+                <td>1</td>
+                <td>66360000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>313</td>
+                <td><strong>1051004</strong></td>
+                <td>1</td>
+                <td>1051004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>314</td>
+                <td><strong>17219600</strong></td>
+                <td>1</td>
+                <td>17219600</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>315</td>
+                <td><strong>66370000</strong></td>
+                <td>1</td>
+                <td>66370000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>316</td>
+                <td><strong>66069000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>317</td>
+                <td><strong>17224080</strong></td>
+                <td>1</td>
+                <td>17224080</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>318</td>
+                <td><strong>66375300</strong></td>
+                <td>1</td>
+                <td>66375300</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>319</td>
+                <td><strong>66070010</strong></td>
+                <td>1</td>
+                <td>66070010</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>320</td>
+                <td><strong>66440001</strong></td>
+                <td>1</td>
+                <td>66440001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>321</td>
+                <td><strong>1050003</strong></td>
+                <td>1</td>
+                <td>1050003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>322</td>
+                <td><strong>17231000</strong></td>
+                <td>1</td>
+                <td>17231000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>323</td>
+                <td><strong>66071360</strong></td>
+                <td>1</td>
+                <td>66071360</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>324</td>
+                <td><strong>17250500</strong></td>
+                <td>1</td>
+                <td>17250500</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>325</td>
+                <td><strong>66440900</strong></td>
+                <td>1</td>
+                <td>66440900</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>326</td>
+                <td><strong>17260000</strong></td>
+                <td>1</td>
+                <td>17260000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>327</td>
+                <td><strong>66071375</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>328</td>
+                <td><strong>17271000</strong></td>
+                <td>1</td>
+                <td>17271000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>329</td>
+                <td><strong>66385000</strong></td>
+                <td>1</td>
+                <td>66385000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>330</td>
+                <td><strong>17272000</strong></td>
+                <td>1</td>
+                <td>17272000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>331</td>
+                <td><strong>1055000</strong></td>
+                <td>1</td>
+                <td>1055000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>332</td>
+                <td><strong>66071382</strong></td>
+                <td>1</td>
+                <td>66071382</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>333</td>
+                <td><strong>1054003</strong></td>
+                <td>1</td>
+                <td>1054003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>334</td>
+                <td><strong>66071384</strong></td>
+                <td>1</td>
+                <td>66071384</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>335</td>
+                <td><strong>66449000</strong></td>
+                <td>1</td>
+                <td>66449000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>336</td>
+                <td><strong>17278490</strong></td>
+                <td>1</td>
+                <td>17278490</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>337</td>
+                <td><strong>66450001</strong></td>
+                <td>1</td>
+                <td>66450001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>338</td>
+                <td><strong>17279000</strong></td>
+                <td>1</td>
+                <td>17279000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>339</td>
+                <td><strong>17280940</strong></td>
+                <td>1</td>
+                <td>17280940</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>340</td>
+                <td><strong>17280970</strong></td>
+                <td>1</td>
+                <td>17280970</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>341</td>
+                <td><strong>66071395</strong></td>
+                <td>1</td>
+                <td>66071395</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>342</td>
+                <td><strong>17280990</strong></td>
+                <td>1</td>
+                <td>17280990</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>343</td>
+                <td><strong>17290000</strong></td>
+                <td>1</td>
+                <td>17290000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>344</td>
+                <td><strong>957001</strong></td>
+                <td>1</td>
+                <td>957001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>345</td>
+                <td><strong>17304000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>346</td>
+                <td><strong>17305000</strong></td>
+                <td>1</td>
+                <td>17305000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>347</td>
+                <td><strong>17307000</strong></td>
+                <td>1</td>
+                <td>17307000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>348</td>
+                <td><strong>17310000</strong></td>
+                <td>1</td>
+                <td>17310000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>349</td>
+                <td><strong>17340000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>350</td>
+                <td><strong>17340100</strong></td>
+                <td>1</td>
+                <td>17340100</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>351</td>
+                <td><strong>66071398</strong></td>
+                <td>1</td>
+                <td>66071398</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>352</td>
+                <td><strong>957002</strong></td>
+                <td>1</td>
+                <td>957002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>353</td>
+                <td><strong>17350000</strong></td>
+                <td>1</td>
+                <td>17350000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>354</td>
+                <td><strong>66071400</strong></td>
+                <td>1</td>
+                <td>66071400</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>355</td>
+                <td><strong>66071450</strong></td>
+                <td>1</td>
+                <td>66071450</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>356</td>
+                <td><strong>958001</strong></td>
+                <td>1</td>
+                <td>958001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>357</td>
+                <td><strong>66071490</strong></td>
+                <td>1</td>
+                <td>66071490</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>358</td>
+                <td><strong>17354800</strong></td>
+                <td>1</td>
+                <td>17354800</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>359</td>
+                <td><strong>17354900</strong></td>
+                <td>1</td>
+                <td>17354900</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>360</td>
+                <td><strong>66071850</strong></td>
+                <td>1</td>
+                <td>66071850</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>361</td>
+                <td><strong>17354950</strong></td>
+                <td>1</td>
+                <td>17354950</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>362</td>
+                <td><strong>66072000</strong></td>
+                <td>1</td>
+                <td>66072000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>363</td>
+                <td><strong>66072002</strong></td>
+                <td>1</td>
+                <td>66072002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>364</td>
+                <td><strong>17378000</strong></td>
+                <td>1</td>
+                <td>17378000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>365</td>
+                <td><strong>17380000</strong></td>
+                <td>1</td>
+                <td>17380000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>366</td>
+                <td><strong>66666000</strong></td>
+                <td>1</td>
+                <td>66666000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>367</td>
+                <td><strong>958002</strong></td>
+                <td>1</td>
+                <td>958002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>368</td>
+                <td><strong>66077000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>369</td>
+                <td><strong>17382100</strong></td>
+                <td>1</td>
+                <td>17382100</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>370</td>
+                <td><strong>17382110</strong></td>
+                <td>1</td>
+                <td>17382110</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>371</td>
+                <td><strong>17382120</strong></td>
+                <td>1</td>
+                <td>17382120</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>372</td>
+                <td><strong>66077100</strong></td>
+                <td>1</td>
+                <td>66077100</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>373</td>
+                <td><strong>17382130</strong></td>
+                <td>1</td>
+                <td>17382130</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>374</td>
+                <td><strong>17382140</strong></td>
+                <td>1</td>
+                <td>17382140</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>375</td>
+                <td><strong>17382150</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>376</td>
+                <td><strong>17382160</strong></td>
+                <td>1</td>
+                <td>17382160</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>377</td>
+                <td><strong>17383100</strong></td>
+                <td>1</td>
+                <td>17383100</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>378</td>
+                <td><strong>17383300</strong></td>
+                <td>1</td>
+                <td>17383300</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>379</td>
+                <td><strong>17383350</strong></td>
+                <td>1</td>
+                <td>17383350</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>380</td>
+                <td><strong>17383400</strong></td>
+                <td>1</td>
+                <td>17383400</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>381</td>
+                <td><strong>17383450</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>382</td>
+                <td><strong>17383500</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>383</td>
+                <td><strong>17383600</strong></td>
+                <td>1</td>
+                <td>17383600</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>384</td>
+                <td><strong>17383650</strong></td>
+                <td>1</td>
+                <td>17383650</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>385</td>
+                <td><strong>17383700</strong></td>
+                <td>1</td>
+                <td>17383700</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>386</td>
+                <td><strong>17383750</strong></td>
+                <td>1</td>
+                <td>17383750</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>387</td>
+                <td><strong>17383800</strong></td>
+                <td>1</td>
+                <td>17383800</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>388</td>
+                <td><strong>17383900</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>389</td>
+                <td><strong>66090000</strong></td>
+                <td>1</td>
+                <td>66090000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>390</td>
+                <td><strong>17384300</strong></td>
+                <td>1</td>
+                <td>17384300</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>391</td>
+                <td><strong>66110001</strong></td>
+                <td>1</td>
+                <td>66110001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>392</td>
+                <td><strong>958004</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>393</td>
+                <td><strong>17389500</strong></td>
+                <td>1</td>
+                <td>17389500</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>394</td>
+                <td><strong>66125000</strong></td>
+                <td>1</td>
+                <td>66125000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>395</td>
+                <td><strong>17393000</strong></td>
+                <td>1</td>
+                <td>17393000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>396</td>
+                <td><strong>66131000</strong></td>
+                <td>1</td>
+                <td>66131000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>397</td>
+                <td><strong>17394000</strong></td>
+                <td>1</td>
+                <td>17394000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>398</td>
+                <td><strong>66131050</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>399</td>
+                <td><strong>1054002</strong></td>
+                <td>1</td>
+                <td>1054002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>400</td>
+                <td><strong>1054001</strong></td>
+                <td>1</td>
+                <td>1054001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>401</td>
+                <td><strong>17420000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>402</td>
+                <td><strong>1753000</strong></td>
+                <td>1</td>
+                <td>1753000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>403</td>
+                <td><strong>1754000</strong></td>
+                <td>1</td>
+                <td>1754000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>404</td>
+                <td><strong>1755000</strong></td>
+                <td>1</td>
+                <td>1755000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>405</td>
+                <td><strong>1756000</strong></td>
+                <td>1</td>
+                <td>1756000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>406</td>
+                <td><strong>66133000</strong></td>
+                <td>1</td>
+                <td>66133000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>407</td>
+                <td><strong>18408000</strong></td>
+                <td>1</td>
+                <td>18408000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>408</td>
+                <td><strong>66140000</strong></td>
+                <td>1</td>
+                <td>66140000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>409</td>
+                <td><strong>18408920</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>410</td>
+                <td><strong>66140004</strong></td>
+                <td>1</td>
+                <td>66140004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>411</td>
+                <td><strong>66830050</strong></td>
+                <td>1</td>
+                <td>66830050</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>412</td>
+                <td><strong>66160000</strong></td>
+                <td>1</td>
+                <td>66160000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>413</td>
+                <td><strong>18409600</strong></td>
+                <td>1</td>
+                <td>18409600</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>414</td>
+                <td><strong>66400355</strong></td>
+                <td>1</td>
+                <td>66400355</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>415</td>
+                <td><strong>66470000</strong></td>
+                <td>1</td>
+                <td>66470000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>416</td>
+                <td><strong>66483000</strong></td>
+                <td>1</td>
+                <td>66483000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>417</td>
+                <td><strong>18420000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>418</td>
+                <td><strong>66400380</strong></td>
+                <td>1</td>
+                <td>66400380</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>419</td>
+                <td><strong>66170500</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>420</td>
+                <td><strong>66488000</strong></td>
+                <td>1</td>
+                <td>66488000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>421</td>
+                <td><strong>18422480</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>422</td>
+                <td><strong>66171400</strong></td>
+                <td>1</td>
+                <td>66171400</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>423</td>
+                <td><strong>951000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>424</td>
+                <td><strong>18423400</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>425</td>
+                <td><strong>954001</strong></td>
+                <td>1</td>
+                <td>954001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>426</td>
+                <td><strong>66201100</strong></td>
+                <td>1</td>
+                <td>66201100</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>427</td>
+                <td><strong>1054000</strong></td>
+                <td>1</td>
+                <td>1054000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>428</td>
+                <td><strong>66520000</strong></td>
+                <td>1</td>
+                <td>66520000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>429</td>
+                <td><strong>1853000</strong></td>
+                <td>1</td>
+                <td>1853000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>430</td>
+                <td><strong>66420180</strong></td>
+                <td>1</td>
+                <td>66420180</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>431</td>
+                <td><strong>24049000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>432</td>
+                <td><strong>66201350</strong></td>
+                <td>1</td>
+                <td>66201350</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>433</td>
+                <td><strong>66201400</strong></td>
+                <td>1</td>
+                <td>66201400</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>434</td>
+                <td><strong>954002</strong></td>
+                <td>1</td>
+                <td>954002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>435</td>
+                <td><strong>66210000</strong></td>
+                <td>1</td>
+                <td>66210000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>436</td>
+                <td><strong>1055004</strong></td>
+                <td>1</td>
+                <td>1055004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>437</td>
+                <td><strong>1055005</strong></td>
+                <td>1</td>
+                <td>1055005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>438</td>
+                <td><strong>1055006</strong></td>
+                <td>1</td>
+                <td>1055006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>439</td>
+                <td><strong>1056001</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>440</td>
+                <td><strong>24180070</strong></td>
+                <td>1</td>
+                <td>24180070</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>441</td>
+                <td><strong>66222100</strong></td>
+                <td>1</td>
+                <td>66222100</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>442</td>
+                <td><strong>1057001</strong></td>
+                <td>1</td>
+                <td>1057001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>443</td>
+                <td><strong>1055002</strong></td>
+                <td>1</td>
+                <td>1055002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>444</td>
+                <td><strong>1058002</strong></td>
+                <td>1</td>
+                <td>1058002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>445</td>
+                <td><strong>1058003</strong></td>
+                <td>1</td>
+                <td>1058003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>446</td>
+                <td><strong>1058004</strong></td>
+                <td>1</td>
+                <td>1058004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>447</td>
+                <td><strong>1058005</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>448</td>
+                <td><strong>1058006</strong></td>
+                <td>1</td>
+                <td>1058006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>449</td>
+                <td><strong>1059000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>450</td>
+                <td><strong>1060001</strong></td>
+                <td>1</td>
+                <td>1060001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>451</td>
+                <td><strong>1061002</strong></td>
+                <td>1</td>
+                <td>1061002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>452</td>
+                <td><strong>1150005</strong></td>
+                <td>1</td>
+                <td>1150005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>453</td>
+                <td><strong>1150006</strong></td>
+                <td>1</td>
+                <td>1150006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>454</td>
+                <td><strong>1151000</strong></td>
+                <td>1</td>
+                <td>1151000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>455</td>
+                <td><strong>1152000</strong></td>
+                <td>1</td>
+                <td>1152000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>456</td>
+                <td><strong>1154001</strong></td>
+                <td>1</td>
+                <td>1154001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>457</td>
+                <td><strong>1154002</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>458</td>
+                <td><strong>1154004</strong></td>
+                <td>1</td>
+                <td>1154004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>459</td>
+                <td><strong>24200000</strong></td>
+                <td>1</td>
+                <td>24200000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>460</td>
+                <td><strong>1155000</strong></td>
+                <td>1</td>
+                <td>1155000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>461</td>
+                <td><strong>1155003</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>462</td>
+                <td><strong>1156000</strong></td>
+                <td>1</td>
+                <td>1156000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>463</td>
+                <td><strong>1156001</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>464</td>
+                <td><strong>1156002</strong></td>
+                <td>1</td>
+                <td>1156002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>465</td>
+                <td><strong>1156003</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>466</td>
+                <td><strong>1157000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>467</td>
+                <td><strong>1157001</strong></td>
+                <td>1</td>
+                <td>1157001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>468</td>
+                <td><strong>1157002</strong></td>
+                <td>1</td>
+                <td>1157002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>469</td>
+                <td><strong>1158001</strong></td>
+                <td>1</td>
+                <td>1158001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>470</td>
+                <td><strong>1158002</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>471</td>
+                <td><strong>1158003</strong></td>
+                <td>1</td>
+                <td>1158003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>472</td>
+                <td><strong>1158004</strong></td>
+                <td>1</td>
+                <td>1158004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>473</td>
+                <td><strong>1160005</strong></td>
+                <td>1</td>
+                <td>1160005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>474</td>
+                <td><strong>1250001</strong></td>
+                <td>1</td>
+                <td>1250001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>475</td>
+                <td><strong>1251000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>476</td>
+                <td><strong>1251001</strong></td>
+                <td>1</td>
+                <td>1251001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>477</td>
+                <td><strong>1251002</strong></td>
+                <td>1</td>
+                <td>1251002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>478</td>
+                <td><strong>1254001</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>479</td>
+                <td><strong>1254003</strong></td>
+                <td>1</td>
+                <td>1254003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>480</td>
+                <td><strong>1254005</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>481</td>
+                <td><strong>1255000</strong></td>
+                <td>1</td>
+                <td>1255000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>482</td>
+                <td><strong>1255001</strong></td>
+                <td>1</td>
+                <td>1255001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>483</td>
+                <td><strong>1255002</strong></td>
+                <td>1</td>
+                <td>1255002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>484</td>
+                <td><strong>1256001</strong></td>
+                <td>1</td>
+                <td>1256001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>485</td>
+                <td><strong>1256002</strong></td>
+                <td>1</td>
+                <td>1256002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>486</td>
+                <td><strong>1257000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>487</td>
+                <td><strong>24441000</strong></td>
+                <td>1</td>
+                <td>24441000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>488</td>
+                <td><strong>1258001</strong></td>
+                <td>1</td>
+                <td>1258001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>489</td>
+                <td><strong>1258006</strong></td>
+                <td>1</td>
+                <td>1258006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>490</td>
+                <td><strong>1351000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>491</td>
+                <td><strong>1352000</strong></td>
+                <td>1</td>
+                <td>1352000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>492</td>
+                <td><strong>1352001</strong></td>
+                <td>1</td>
+                <td>1352001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>493</td>
+                <td><strong>1352002</strong></td>
+                <td>1</td>
+                <td>1352002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>494</td>
+                <td><strong>1352003</strong></td>
+                <td>1</td>
+                <td>1352003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>495</td>
+                <td><strong>1353001</strong></td>
+                <td>1</td>
+                <td>1353001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>496</td>
+                <td><strong>1354000</strong></td>
+                <td>1</td>
+                <td>1354000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>497</td>
+                <td><strong>1354001</strong></td>
+                <td>1</td>
+                <td>1354001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>498</td>
+                <td><strong>1354002</strong></td>
+                <td>1</td>
+                <td>1354002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>499</td>
+                <td><strong>1355001</strong></td>
+                <td>1</td>
+                <td>1355001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>500</td>
+                <td><strong>1355004</strong></td>
+                <td>1</td>
+                <td>1355004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>501</td>
+                <td><strong>1355006</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>502</td>
+                <td><strong>1355007</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>503</td>
+                <td><strong>1356002</strong></td>
+                <td>1</td>
+                <td>1356002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>504</td>
+                <td><strong>1356003</strong></td>
+                <td>1</td>
+                <td>1356003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>505</td>
+                <td><strong>1356004</strong></td>
+                <td>1</td>
+                <td>1356004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>506</td>
+                <td><strong>1356008</strong></td>
+                <td>1</td>
+                <td>1356008</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>507</td>
+                <td><strong>1357000</strong></td>
+                <td>1</td>
+                <td>1357000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>508</td>
+                <td><strong>1357001</strong></td>
+                <td>1</td>
+                <td>1357001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>509</td>
+                <td><strong>1357008</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>510</td>
+                <td><strong>1357012</strong></td>
+                <td>1</td>
+                <td>1357012</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>511</td>
+                <td><strong>1357013</strong></td>
+                <td>1</td>
+                <td>1357013</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>512</td>
+                <td><strong>1358001</strong></td>
+                <td>1</td>
+                <td>1358001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>513</td>
+                <td><strong>1358002</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>514</td>
+                <td><strong>1358005</strong></td>
+                <td>1</td>
+                <td>1358005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>515</td>
+                <td><strong>1358007</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>516</td>
+                <td><strong>24449000</strong></td>
+                <td>1</td>
+                <td>24449000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>517</td>
+                <td><strong>1358014</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>518</td>
+                <td><strong>1359000</strong></td>
+                <td>1</td>
+                <td>1359000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>519</td>
+                <td><strong>1359001</strong></td>
+                <td>1</td>
+                <td>1359001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>520</td>
+                <td><strong>1359014</strong></td>
+                <td>1</td>
+                <td>1359014</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>521</td>
+                <td><strong>1359015</strong></td>
+                <td>1</td>
+                <td>1359015</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>522</td>
+                <td><strong>1360003</strong></td>
+                <td>1</td>
+                <td>1360003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>523</td>
+                <td><strong>1452001</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>524</td>
+                <td><strong>1452004</strong></td>
+                <td>1</td>
+                <td>1452004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>525</td>
+                <td><strong>24449100</strong></td>
+                <td>1</td>
+                <td>24449100</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>526</td>
+                <td><strong>1452006</strong></td>
+                <td>1</td>
+                <td>1452006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>527</td>
+                <td><strong>24449200</strong></td>
+                <td>1</td>
+                <td>24449200</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>528</td>
+                <td><strong>24451000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>529</td>
+                <td><strong>1454000</strong></td>
+                <td>1</td>
+                <td>1454000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>530</td>
+                <td><strong>1454002</strong></td>
+                <td>1</td>
+                <td>1454002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>531</td>
+                <td><strong>1454004</strong></td>
+                <td>1</td>
+                <td>1454004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>532</td>
+                <td><strong>1455008</strong></td>
+                <td>1</td>
+                <td>1455008</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>533</td>
+                <td><strong>1455009</strong></td>
+                <td>1</td>
+                <td>1455009</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>534</td>
+                <td><strong>1455010</strong></td>
+                <td>1</td>
+                <td>1455010</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>535</td>
+                <td><strong>1455013</strong></td>
+                <td>1</td>
+                <td>1455013</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>536</td>
+                <td><strong>1456001</strong></td>
+                <td>1</td>
+                <td>1456001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>537</td>
+                <td><strong>1456003</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>538</td>
+                <td><strong>1456004</strong></td>
+                <td>1</td>
+                <td>1456004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>539</td>
+                <td><strong>1456005</strong></td>
+                <td>1</td>
+                <td>1456005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>540</td>
+                <td><strong>1456008</strong></td>
+                <td>1</td>
+                <td>1456008</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>541</td>
+                <td><strong>1456009</strong></td>
+                <td>1</td>
+                <td>1456009</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>542</td>
+                <td><strong>1456018</strong></td>
+                <td>1</td>
+                <td>1456018</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>543</td>
+                <td><strong>24453000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>544</td>
+                <td><strong>1457000</strong></td>
+                <td>1</td>
+                <td>1457000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>545</td>
+                <td><strong>1457001</strong></td>
+                <td>1</td>
+                <td>1457001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>546</td>
+                <td><strong>1457003</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>547</td>
+                <td><strong>1457004</strong></td>
+                <td>1</td>
+                <td>1457004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>548</td>
+                <td><strong>1053001</strong></td>
+                <td>1</td>
+                <td>1053001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>549</td>
+                <td><strong>1458002</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>550</td>
+                <td><strong>1459000</strong></td>
+                <td>1</td>
+                <td>1459000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>551</td>
+                <td><strong>1459003</strong></td>
+                <td>1</td>
+                <td>1459003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>552</td>
+                <td><strong>24511500</strong></td>
+                <td>1</td>
+                <td>24511500</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>553</td>
+                <td><strong>15044000</strong></td>
+                <td>1</td>
+                <td>15044000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>554</td>
+                <td><strong>24649000</strong></td>
+                <td>1</td>
+                <td>24649000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>555</td>
+                <td><strong>15045950</strong></td>
+                <td>1</td>
+                <td>15045950</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>556</td>
+                <td><strong>24651000</strong></td>
+                <td>1</td>
+                <td>24651000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>557</td>
+                <td><strong>24653500</strong></td>
+                <td>1</td>
+                <td>24653500</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>558</td>
+                <td><strong>24654000</strong></td>
+                <td>1</td>
+                <td>24654000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>559</td>
+                <td><strong>15120001</strong></td>
+                <td>1</td>
+                <td>15120001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>560</td>
+                <td><strong>956000</strong></td>
+                <td>1</td>
+                <td>956000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>561</td>
+                <td><strong>15120500</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>562</td>
+                <td><strong>66425050</strong></td>
+                <td>1</td>
+                <td>66425050</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>563</td>
+                <td><strong>24850001</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>564</td>
+                <td><strong>15121500</strong></td>
+                <td>1</td>
+                <td>15121500</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>565</td>
+                <td><strong>66223620</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>566</td>
+                <td><strong>1051003</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>567</td>
+                <td><strong>26013000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>568</td>
+                <td><strong>15123100</strong></td>
+                <td>1</td>
+                <td>15123100</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>569</td>
+                <td><strong>26032000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>570</td>
+                <td><strong>15124610</strong></td>
+                <td>1</td>
+                <td>15124610</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>571</td>
+                <td><strong>1552001</strong></td>
+                <td>1</td>
+                <td>1552001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>572</td>
+                <td><strong>1552002</strong></td>
+                <td>1</td>
+                <td>1552002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>573</td>
+                <td><strong>1552006</strong></td>
+                <td>1</td>
+                <td>1552006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>574</td>
+                <td><strong>1552010</strong></td>
+                <td>1</td>
+                <td>1552010</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>575</td>
+                <td><strong>26033000</strong></td>
+                <td>1</td>
+                <td>26033000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>576</td>
+                <td><strong>1553003</strong></td>
+                <td>1</td>
+                <td>1553003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>577</td>
+                <td><strong>1554004</strong></td>
+                <td>1</td>
+                <td>1554004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>578</td>
+                <td><strong>1554005</strong></td>
+                <td>1</td>
+                <td>1554005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>579</td>
+                <td><strong>1554006</strong></td>
+                <td>1</td>
+                <td>1554006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>580</td>
+                <td><strong>1554015</strong></td>
+                <td>1</td>
+                <td>1554015</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>581</td>
+                <td><strong>1555001</strong></td>
+                <td>1</td>
+                <td>1555001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>582</td>
+                <td><strong>1555005</strong></td>
+                <td>1</td>
+                <td>1555005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>583</td>
+                <td><strong>1555007</strong></td>
+                <td>1</td>
+                <td>1555007</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>584</td>
+                <td><strong>1555008</strong></td>
+                <td>1</td>
+                <td>1555008</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>585</td>
+                <td><strong>1555009</strong></td>
+                <td>1</td>
+                <td>1555009</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>586</td>
+                <td><strong>1555022</strong></td>
+                <td>1</td>
+                <td>1555022</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>587</td>
+                <td><strong>1555023</strong></td>
+                <td>1</td>
+                <td>1555023</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>588</td>
+                <td><strong>1556000</strong></td>
+                <td>1</td>
+                <td>1556000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>589</td>
+                <td><strong>1556001</strong></td>
+                <td>1</td>
+                <td>1556001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>590</td>
+                <td><strong>26033500</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>591</td>
+                <td><strong>1556004</strong></td>
+                <td>1</td>
+                <td>1556004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>592</td>
+                <td><strong>1556005</strong></td>
+                <td>1</td>
+                <td>1556005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>593</td>
+                <td><strong>1556006</strong></td>
+                <td>1</td>
+                <td>1556006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>594</td>
+                <td><strong>1556007</strong></td>
+                <td>1</td>
+                <td>1556007</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>595</td>
+                <td><strong>1556008</strong></td>
+                <td>1</td>
+                <td>1556008</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>596</td>
+                <td><strong>1556013</strong></td>
+                <td>1</td>
+                <td>1556013</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>597</td>
+                <td><strong>1556017</strong></td>
+                <td>1</td>
+                <td>1556017</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>598</td>
+                <td><strong>1556018</strong></td>
+                <td>1</td>
+                <td>1556018</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>599</td>
+                <td><strong>1556019</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>600</td>
+                <td><strong>1557003</strong></td>
+                <td>1</td>
+                <td>1557003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>601</td>
+                <td><strong>66240060</strong></td>
+                <td>1</td>
+                <td>66240060</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>602</td>
+                <td><strong>1558000</strong></td>
+                <td>1</td>
+                <td>1558000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>603</td>
+                <td><strong>1558004</strong></td>
+                <td>1</td>
+                <td>1558004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>604</td>
+                <td><strong>1558005</strong></td>
+                <td>1</td>
+                <td>1558005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>605</td>
+                <td><strong>1559000</strong></td>
+                <td>1</td>
+                <td>1559000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>606</td>
+                <td><strong>1559006</strong></td>
+                <td>1</td>
+                <td>1559006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>607</td>
+                <td><strong>1559008</strong></td>
+                <td>1</td>
+                <td>1559008</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>608</td>
+                <td><strong>1559009</strong></td>
+                <td>1</td>
+                <td>1559009</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>609</td>
+                <td><strong>1560000</strong></td>
+                <td>1</td>
+                <td>1560000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>610</td>
+                <td><strong>66240080</strong></td>
+                <td>1</td>
+                <td>66240080</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>611</td>
+                <td><strong>26033655</strong></td>
+                <td>1</td>
+                <td>26033655</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>612</td>
+                <td><strong>15730000</strong></td>
+                <td>1</td>
+                <td>15730000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>613</td>
+                <td><strong>956001</strong></td>
+                <td>1</td>
+                <td>956001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>614</td>
+                <td><strong>26033750</strong></td>
+                <td>1</td>
+                <td>26033750</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>615</td>
+                <td><strong>66245001</strong></td>
+                <td>1</td>
+                <td>66245001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>616</td>
+                <td><strong>66250001</strong></td>
+                <td>1</td>
+                <td>66250001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>617</td>
+                <td><strong>26034000</strong></td>
+                <td>1</td>
+                <td>26034000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>618</td>
+                <td><strong>66250002</strong></td>
+                <td>1</td>
+                <td>66250002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>619</td>
+                <td><strong>1055001</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>620</td>
+                <td><strong>15754000</strong></td>
+                <td>1</td>
+                <td>15754000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>621</td>
+                <td><strong>1652001</strong></td>
+                <td>1</td>
+                <td>1652001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>622</td>
+                <td><strong>1652002</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>623</td>
+                <td><strong>1653002</strong></td>
+                <td>1</td>
+                <td>1653002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>624</td>
+                <td><strong>1653004</strong></td>
+                <td>1</td>
+                <td>1653004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>625</td>
+                <td><strong>1653005</strong></td>
+                <td>1</td>
+                <td>1653005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>626</td>
+                <td><strong>1654000</strong></td>
+                <td>1</td>
+                <td>1654000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>627</td>
+                <td><strong>1654001</strong></td>
+                <td>1</td>
+                <td>1654001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>628</td>
+                <td><strong>1654004</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>629</td>
+                <td><strong>1654005</strong></td>
+                <td>1</td>
+                <td>1654005</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>630</td>
+                <td><strong>1654006</strong></td>
+                <td>1</td>
+                <td>1654006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>631</td>
+                <td><strong>66255000</strong></td>
+                <td>1</td>
+                <td>66255000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>632</td>
+                <td><strong>1654008</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>633</td>
+                <td><strong>1655000</strong></td>
+                <td>1</td>
+                <td>1655000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>634</td>
+                <td><strong>1655004</strong></td>
+                <td>1</td>
+                <td>1655004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>635</td>
+                <td><strong>26040700</strong></td>
+                <td>1</td>
+                <td>26040700</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>636</td>
+                <td><strong>1655006</strong></td>
+                <td>1</td>
+                <td>1655006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>637</td>
+                <td><strong>26040800</strong></td>
+                <td>1</td>
+                <td>26040800</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>638</td>
+                <td><strong>1656002</strong></td>
+                <td>1</td>
+                <td>1656002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>639</td>
+                <td><strong>1656003</strong></td>
+                <td>1</td>
+                <td>1656003</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>640</td>
+                <td><strong>1656004</strong></td>
+                <td>1</td>
+                <td>1656004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>641</td>
+                <td><strong>26050000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>642</td>
+                <td><strong>1657000</strong></td>
+                <td>1</td>
+                <td>1657000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>643</td>
+                <td><strong>1657002</strong></td>
+                <td>1</td>
+                <td>1657002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>644</td>
+                <td><strong>1657004</strong></td>
+                <td>1</td>
+                <td>1657004</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>645</td>
+                <td><strong>1657007</strong></td>
+                <td>1</td>
+                <td>1657007</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>646</td>
+                <td><strong>1658000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>647</td>
+                <td><strong>1659001</strong></td>
+                <td>1</td>
+                <td>1659001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>648</td>
+                <td><strong>17090300</strong></td>
+                <td>1</td>
+                <td>17090300</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>649</td>
+                <td><strong>26050001</strong></td>
+                <td>1</td>
+                <td>26050001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>650</td>
+                <td><strong>66255001</strong></td>
+                <td>1</td>
+                <td>66255001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>651</td>
+                <td><strong>26053110</strong></td>
+                <td>1</td>
+                <td>26053110</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>652</td>
+                <td><strong>17090580</strong></td>
+                <td>1</td>
+                <td>17090580</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>653</td>
+                <td><strong>66256015</strong></td>
+                <td>1</td>
+                <td>66256015</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>654</td>
+                <td><strong>66258000</strong></td>
+                <td>1</td>
+                <td>66258000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>655</td>
+                <td><strong>17091000</strong></td>
+                <td>1</td>
+                <td>17091000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>656</td>
+                <td><strong>26056000</strong></td>
+                <td>1</td>
+                <td>26056000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>657</td>
+                <td><strong>956002</strong></td>
+                <td>1</td>
+                <td>956002</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>658</td>
+                <td><strong>17091040</strong></td>
+                <td>1</td>
+                <td>17091040</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>659</td>
+                <td><strong>66259200</strong></td>
+                <td>1</td>
+                <td>66259200</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>660</td>
+                <td><strong>17091046</strong></td>
+                <td>1</td>
+                <td>17091046</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>661</td>
+                <td><strong>17091047</strong></td>
+                <td>1</td>
+                <td>17091047</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>662</td>
+                <td><strong>66259217</strong></td>
+                <td>1</td>
+                <td>66259217</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>663</td>
+                <td><strong>17091050</strong></td>
+                <td>1</td>
+                <td>17091050</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>664</td>
+                <td><strong>17091080</strong></td>
+                <td>1</td>
+                <td>17091080</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>665</td>
+                <td><strong>17091085</strong></td>
+                <td>1</td>
+                <td>17091085</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>666</td>
+                <td><strong>66259301</strong></td>
+                <td>1</td>
+                <td>66259301</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>667</td>
+                <td><strong>17091093</strong></td>
+                <td>1</td>
+                <td>17091093</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>668</td>
+                <td><strong>66259305</strong></td>
+                <td>1</td>
+                <td>66259305</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>669</td>
+                <td><strong>17091096</strong></td>
+                <td>1</td>
+                <td>17091096</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>670</td>
+                <td><strong>26290000</strong></td>
+                <td>1</td>
+                <td>26290000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>671</td>
+                <td><strong>17091098</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>672</td>
+                <td><strong>26300000</strong></td>
+                <td>1</td>
+                <td>26300000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>673</td>
+                <td><strong>17091110</strong></td>
+                <td>1</td>
+                <td>17091110</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>674</td>
+                <td><strong>66259309</strong></td>
+                <td>1</td>
+                <td>66259309</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>675</td>
+                <td><strong>1052000</strong></td>
+                <td>1</td>
+                <td>1052000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>676</td>
+                <td><strong>17091160</strong></td>
+                <td>1</td>
+                <td>17091160</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>677</td>
+                <td><strong>66259600</strong></td>
+                <td>1</td>
+                <td>66259600</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>678</td>
+                <td><strong>66003000</strong></td>
+                <td>1</td>
+                <td>66003000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>679</td>
+                <td><strong>66003100</strong></td>
+                <td>1</td>
+                <td>66003100</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>680</td>
+                <td><strong>66004000</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>681</td>
+                <td><strong>66431000</strong></td>
+                <td>1</td>
+                <td>66431000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>682</td>
+                <td><strong>17091300</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>683</td>
+                <td><strong>66259800</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>684</td>
+                <td><strong>66259835</strong></td>
+                <td>1</td>
+                <td>66259835</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>685</td>
+                <td><strong>66005800</strong></td>
+                <td>1</td>
+                <td>66005800</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>686</td>
+                <td><strong>66260001</strong></td>
+                <td>1</td>
+                <td>66260001</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>687</td>
+                <td><strong>17091500</strong></td>
+                <td>1</td>
+                <td>17091500</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>688</td>
+                <td><strong>66005950</strong></td>
+                <td>1</td>
+                <td>66005950</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>689</td>
+                <td><strong>17091510</strong></td>
+                <td>1</td>
+                <td>17091510</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>690</td>
+                <td><strong>66260006</strong></td>
+                <td>1</td>
+                <td>66260006</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>691</td>
+                <td><strong>66260050</strong></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>692</td>
+                <td><strong>66431500</strong></td>
+                <td>1</td>
+                <td>66431500</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>693</td>
+                <td><strong>66260151</strong></td>
+                <td>1</td>
+                <td>66260151</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>694</td>
+                <td><strong>66009000</strong></td>
+                <td>1</td>
+                <td>66009000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>695</td>
+                <td><strong>66260152</strong></td>
+                <td>1</td>
+                <td>66260152</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>696</td>
+                <td><strong>17093000</strong></td>
+                <td>1</td>
+                <td>17093000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>697</td>
+                <td><strong>66011000</strong></td>
+                <td>1</td>
+                <td>66011000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>698</td>
+                <td><strong>66020000</strong></td>
+                <td>1</td>
+                <td>66020000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>699</td>
+                <td><strong>66261000</strong></td>
+                <td>1</td>
+                <td>66261000</td>
+                <td></td>
+            </tr>
+            <tr >
+                <td>700</td>
+                <td><strong>66022000</strong></td>
+                <td>1</td>
+                <td>66022000</td>
+                <td></td>
+            </tr></tbody>
+        </table>
+
+        <div class="footer">
+            <p>Relatório gerado automaticamente | Monitora+MT Pipeline Health v2.0</p>
+            <p>⚠️ Alertas: Lag >10min = WARNING | >30min = CRITICAL | Offline >2h = ALERTA</p>
+        </div>
+    </div>
+</body>
+</html>

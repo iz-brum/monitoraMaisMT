@@ -1,17 +1,440 @@
-/* frontend/src/App.css */
-
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  /* Bloqueia scroll global */
+.ant-card-head {
+    min-height: 40px !important;
 }
 
-#root {
-  display: contents;
-  /* Remove camada extra */
+.ant-list-item {
+    padding: 6px 0 !important;
 }
 
+/* Listas dinâmicas — items preenchem altura disponível */
+.ant-list {
+    height: 100%;
+}
+
+.ant-list .ant-spin-nested-loading,
+.ant-list .ant-spin-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.ant-list .ant-list-items {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ant-list .ant-list-items>.ant-list-item {
+    flex: 1;
+    min-height: 0;
+}
+
+.ant-btn[aria-label="Botão flutuante"] {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    opacity: 0.2;
+    transition: opacity 0.2s;
+}
+
+.ant-btn[aria-label="Botão flutuante"] .anticon,
+.ant-btn[aria-label="Botão flutuante"] span,
+.ant-btn[aria-label="Botão flutuante"] svg {
+    width: 30px !important;
+    height: 30px !important;
+}
+
+.ant-btn[aria-label="Botão flutuante"]:hover,
+.ant-btn[aria-label="Botão flutuante"]:focus {
+    opacity: 0.8;
+}
+
+/* Ajuste do controle de escala do Leaflet */
+.leaflet-bottom .leaflet-control-scale {
+    margin-bottom: 3px;
+}
+
+/* ═══════════════════════════════════════════
+   ESTILOS MOBILE (max-width: 768px)
+   ═══════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+
+    /* Layout geral mobile */
+    .mobile-layout {
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+    }
+
+    /* Seções temáticas — background sutil */
+    .mobile-section {
+        background: rgba(255, 255, 255, 0.02);
+        transition: background 0.3s ease;
+    }
+
+    .mobile-section-blue {
+        background: rgba(38, 47, 122, 0.04);
+    }
+
+    .mobile-section-red {
+        background: rgba(211, 4, 4, 0.04);
+    }
+
+    /* Cards com toque amigável */
+    .mobile-layout .ant-card {
+        border-radius: 8px !important;
+        touch-action: manipulation;
+    }
+
+    .mobile-layout .ant-card-head {
+        min-height: 36px !important;
+        padding: 4px 12px !important;
+        font-size: 13px !important;
+    }
+
+    .mobile-layout .ant-card-body {
+        padding: 10px !important;
+    }
+
+    /* Collapse (listas colapsáveis) */
+    .mobile-layout .ant-collapse {
+        border-radius: 8px !important;
+    }
+
+    .mobile-layout .ant-collapse>.ant-collapse-item>.ant-collapse-header {
+        padding: 10px 12px !important;
+        font-size: 13px !important;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+    }
+
+    .mobile-layout .ant-collapse-content-box {
+        padding: 4px 8px !important;
+    }
+
+    .mobile-layout .ant-list-item {
+        padding: 8px 0 !important;
+        min-height: 36px;
+    }
+
+    /* Mapa mobile — garante interação sem conflito */
+    .mobile-layout .leaflet-container {
+        width: 100% !important;
+        height: 100% !important;
+        border-radius: 0 0 8px 8px;
+        touch-action: none;
+    }
+
+    /* custom station markers */
+    .custom-station-marker {
+        background: transparent !important;
+        border: none !important;
+    }
+
+    .dark-mode .custom-station-marker {
+        background: transparent !important;
+    }
+
+    /* extra layer controls below main switcher */
+    .leaflet-control-extra {
+        /* inherits standard .leaflet-control-layers style via class list */
+        margin-top: 4px;
+        /* tiny equal gap for every control */
+    }
+
+    /* painel de configuração do botão ANA */
+    .ana-config-panel {
+        font-size: 12px;
+    }
+
+    /* first extra control should sit immediately below main layers so no additional rule needed */
+
+    /* Botão flutuante — ajuste mobile */
+    .ant-btn[aria-label="Botão flutuante"] {
+        bottom: 16px !important;
+        left: 16px !important;
+        width: 48px !important;
+        height: 48px !important;
+        opacity: 0.5;
+    }
+
+    /* Tooltip & charts responsivos */
+    .mobile-layout .recharts-wrapper {
+        font-size: 11px;
+    }
+}
+
+/* custom station markers */
+.custom-station-marker {
+    background: transparent !important;
+    border: none !important;
+}
+
+.dark-mode .custom-station-marker {
+    background: transparent !important;
+}
+
+/* ═══ Dark mode — Collapse styling ═══ */
+.dark-mode .ant-collapse {
+    background: #2a2a3d;
+    border-color: #50506a;
+}
+
+.dark-mode .ant-collapse>.ant-collapse-item {
+    border-color: #50506a;
+}
+
+.dark-mode .ant-collapse>.ant-collapse-item>.ant-collapse-header {
+    color: #ffffff;
+}
+
+.dark-mode .ant-collapse-content {
+    background: #2a2a3d;
+    border-color: #50506a;
+    color: #ffffff;
+}
+
+.dark-mode .ant-collapse-content-box {
+    color: #ffffff;
+}
+
+.dark-mode .ant-list-item {
+    border-color: #50506a !important;
+}
+
+/* Indicators manager styles inside FloatingMenu */
+.ind-manager {
+    margin-top: 12px;
+}
+
+.ind-btn {
+    background: rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.ind-btn:hover {
+    transform: translateY(-2px);
+}
+
+.ind-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.ind-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.ind-card.dark {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.ind-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.ind-card.selected {
+    border-color: var(--hud-active-accent, #1890ff);
+    box-shadow: 0 6px 18px rgba(24, 144, 255, 0.08);
+}
+
+.ind-icon {
+    font-size: 20px;
+    width: 36px;
+    text-align: center
+}
+
+.ind-title {
+    font-weight: 600;
+    font-size: 13px
+}
+
+.drag-handle {
+    cursor: grab;
+    padding: 6px;
+    border-radius: 6px;
+}
+
+.drag-handle:active {
+    cursor: grabbing
+}
+
+.check-placeholder {
+    width: 24px;
+    text-align: center;
+    color: rgba(0, 0, 0, 0.35);
+}
+
+/* Custom motion for FloatingMenu Modal (slower open/close) */
+@keyframes fm-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.992);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes fm-modal-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(6px) scale(0.992);
+    }
+}
+
+.fm-modal-motion-enter,
+.fm-modal-motion-appear,
+.fm-modal-motion-enter-active,
+.fm-modal-motion-appear-active,
+.fm-modal-motion-enter-to,
+.fm-modal-motion-appear-to {
+    animation: fm-modal-in 620ms cubic-bezier(.2, .8, .2, 1) forwards;
+}
+
+.fm-modal-motion-leave,
+.fm-modal-motion-leave-active,
+.fm-modal-motion-leave-to {
+    animation: fm-modal-out 560ms cubic-bezier(.2, .8, .2, 1) forwards;
+}
+
+/* mask (overlay) fade slower too */
+.fm-modal-motion-mask-enter,
+.fm-modal-motion-mask-enter-active,
+.fm-modal-motion-mask-enter-to {
+    animation: fm-modal-mask-in 620ms ease forwards;
+}
+
+.fm-modal-motion-mask-leave,
+.fm-modal-motion-mask-leave-active,
+.fm-modal-motion-mask-leave-to {
+    animation: fm-modal-mask-out 560ms ease forwards;
+}
+
+@keyframes fm-modal-mask-in {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes fm-modal-mask-out {
+    from {
+        opacity: 1
+    }
+
+    to {
+        opacity: 0
+    }
+}
+
+/* ===== SCROLLBAR GLOBAL ===== */
+/* Webkit (Chrome, Edge, Safari, Opera) */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar:horizontal {
+    height: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 3px;
+    transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.25);
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+
+/* Dark mode - global */
+.dark-mode ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.dark-mode ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.dark-mode * {
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+/* Exceção: scrollbar mais larga para áreas de código */
+.hud-json-viewer::-webkit-scrollbar {
+    width: 6px;
+}
+
+textarea::-webkit-scrollbar,
+pre::-webkit-scrollbar {
+    width: 6px;
+}
+
+/* Ant Design containers com overflow */
+.ant-modal-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.ant-modal-body::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 3px;
+}
+
+.ant-dropdown-menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+.ant-dropdown-menu::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 2px;
+}
+
+.dark-mode .ant-modal-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.dark-mode .ant-dropdown-menu::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+}

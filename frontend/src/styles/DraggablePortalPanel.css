@@ -157,8 +157,12 @@
 
 /* Estilo para o painel com tabela de focos de calor */
 .draggable-portal-panel--focos {
-    max-width: 800px; /* Largura máxima relativa à viewport */
-    min-width: 500px; /* Largura mínima maior */
-    max-height: 80vh; /* Altura máxima relativa à viewport */
-    overflow: auto; /* Permite rolagem se necessário */
+    max-width: 800px;
+    /* Largura máxima relativa à viewport */
+    min-width: 500px;
+    /* Largura mínima maior */
+    max-height: 80vh;
+    /* Altura máxima relativa à viewport */
+    overflow: auto;
+    /* Permite rolagem se necessário */
 }

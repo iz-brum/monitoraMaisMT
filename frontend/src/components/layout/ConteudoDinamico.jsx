@@ -1,195 +1,111 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { FiTool, FiClipboard } from 'react-icons/fi';
+import { HistorySection } from './HistorySection';
+import { ImageGallery } from './ImageGallery';
+import { PdfViewer } from './PdfViewer';
+import { PropertiesTable } from './PropertiesTable';
+import { normalizeProperties, extrairImagensDasProperties } from './utils/propertyUtils';
+import { syntaxHighlight } from './utils/syntaxHighlight';
 
-import { syntaxHighlight } from '@shared/utils/jsonHighlighter';
-
-const ConteudoDinamico = ({ dados, titulo }) => {
+const ConteudoDinamico = ({ dados, titulo, modoGrafico = 'tabela' }) => {
     const [modoTabela, setModoTabela] = useState(true);
-    const [imagemModal, setImagemModal] = useState(null); // índice da imagem no array
-    const imagens = dados?.properties ? extrairImagensDasProperties(dados.properties) : [];
+    const [imagemModal, setImagemModal] = useState(null);
+    const [graficoAtivo, setGraficoAtivo] = useState('chuva'); // 'chuva' | 'cota' | 'vazao'
+    const [pdfUrl, setPdfUrl] = useState(null);
+    const imagens = useMemo(
+        () => (dados?.properties ? extrairImagensDasProperties(dados.properties) : []),
+        [dados]
+    );
+    const normalizedProperties = useMemo(
+        () => normalizeProperties(dados?.properties || {}),
+        [dados]
+    );
+    const isDarkMode = typeof document !== 'undefined' && document.documentElement.classList.contains('dark-mode');
+    const graphColors = isDarkMode
+        ? { chuva: '#1890ff', cota: '#faad14', vazao: '#52c41a' }
+        : { chuva: '#0f5fbf', cota: '#a66b00', vazao: '#2c7a1f' };
 
     const descricaoHtml = dados?.properties?.description;
     const temTabelaHTML = typeof descricaoHtml === 'string' && descricaoHtml.includes('<table');
 
     const renderTabelaHTML = () => (
-        <div
-            className="hud-table-wrapper"
-            dangerouslySetInnerHTML={{ __html: descricaoHtml }}
-            style={{ maxWidth: 800, overflowX: 'auto' }}
-        />
+        <div className="hud-table-wrapper" dangerouslySetInnerHTML={{ __html: descricaoHtml }} style={{ maxWidth: 800, overflowX: 'auto' }} />
     );
 
-    const renderPropertiesTabela = () => (
-        <div className="hud-table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Campo</th>
-                        <th>Valor</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {Object.entries(dados.properties)
-                        .filter(([chave]) => !chave.endsWith('_url'))
-                        .map(([chave, valor]) => (
-                            <tr key={chave}>
-                                <td>{chave}</td>
-                                <td style={{ whiteSpace: 'normal', maxWidth: 350 }}>
-                                    {typeof valor === 'object' ? JSON.stringify(valor) : String(valor)}
-                                </td>
-                            </tr>
-                        ))}
-                </tbody>
-            </table>
-        </div>
-    );
-
-    // Debug das imagens encontradas
-    if (imagens.length > 0) {
-        console.debug('[ConteudoDinamico] Imagens encontradas nas properties:', imagens);
-    }
-
-    // Função para avançar/voltar na galeria
-    const handleAvancar = (e) => {
-        e.stopPropagation();
-        setImagemModal((idx) => (idx + 1) % imagens.length);
-    };
-    const handleVoltar = (e) => {
-        e.stopPropagation();
-        setImagemModal((idx) => (idx - 1 + imagens.length) % imagens.length);
-    };
+    useEffect(() => {
+        if (!dados || !dados.properties || !dados.properties.mapa_pdf) {
+            setPdfUrl(null); // Fecha o visualizador ao trocar de aba
+        }
+        // Fecha o visualizador de PDF ao alternar entre as abas
+        return () => setPdfUrl(null);
+    }, [dados, titulo]);
 
     return (
         <div>
-            {dados?._tituloInterno && <h4 style={{ marginTop: 0 }}>{dados._tituloInterno}</h4>}
+            {dados?.properties?.codigo && (
+                <div style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '3px 8px',
+                    borderRadius: 10,
+                    fontSize: 11,
+                    fontWeight: 500,
+                    marginBottom: 8,
+                    background: isDarkMode ? 'rgba(24,144,255,0.12)' : 'rgba(24,144,255,0.08)',
+                    color: '#1890ff',
+                    border: isDarkMode ? '1px solid rgba(24,144,255,0.2)' : '1px solid rgba(24,144,255,0.15)'
+                }}>
+                    <span style={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: '50%',
+                        background: '#1890ff',
+                        display: 'inline-block'
+                    }} />
+                    ANA #{dados.properties.codigo}
+                </div>
+            )}
 
             <div style={{ marginBottom: 10 }}>
-                <button onClick={() => setModoTabela(!modoTabela)}>
-                    {modoTabela ? '🔧 Ver como JSON' : '📋 Ver como Tabela'}
+                <button
+                    className="hud-toggle-btn"
+                    onClick={() => setModoTabela(!modoTabela)}
+                    aria-pressed={modoTabela}
+                    title={modoTabela ? 'Ver dados brutos' : 'Ver dados estruturados'}
+                >
+                    <span className="hud-toggle-icon" aria-hidden>
+                        {modoTabela ? <FiTool /> : <FiClipboard />}
+                    </span>
+                    <span className="hud-toggle-label">
+                        {modoTabela ? 'Ver dados brutos' : 'Ver dados estruturados'}
+                    </span>
                 </button>
             </div>
 
             {modoTabela ? (
                 temTabelaHTML ? renderTabelaHTML() :
-                    dados?.properties ? renderPropertiesTabela() :
+                    dados?.properties ? <PropertiesTable normalizedProperties={normalizedProperties} setPdfUrl={setPdfUrl} /> :
                         <p>Nenhum dado tabular disponível.</p>
             ) : (
-                <pre
-                    className="hud-json-viewer"
-                    dangerouslySetInnerHTML={{
-                        __html: syntaxHighlight(
-                            {
-                                ...dados,
-                                properties: Object.fromEntries(
-                                    Object.entries(dados.properties || {}).filter(([k]) => !k.endsWith('_url'))
-                                )
-                            }
-                        )
-                    }}
+                <pre className="hud-json-viewer" dangerouslySetInnerHTML={{ __html: syntaxHighlight({ ...dados, properties: normalizedProperties }) }} />
+            )}
+
+            {modoTabela && (
+                <HistorySection
+                    dados={dados}
+                    modoGrafico={modoGrafico}
+                    graficoAtivo={graficoAtivo}
+                    setGraficoAtivo={setGraficoAtivo}
+                    isDarkMode={isDarkMode}
+                    graphColors={graphColors}
                 />
             )}
 
-            {imagens.length > 0 && (
-                <div className="hud-imagens-galeria">
-                    {imagens.map((src, idx) => (
-                        <img
-                            key={idx}
-                            src={src}
-                            alt={`Imagem ${idx + 1}`}
-                            style={{ maxWidth: 200, margin: 8, borderRadius: 2, cursor: 'zoom-in' }}
-                            onClick={() => setImagemModal(idx)}
-                        />
-                    ))}
-                </div>
-            )}
-            {imagemModal !== null && imagens[imagemModal] && (
-                <div
-                    style={{
-                        position: 'fixed',
-                        top: 0, left: 0, right: 0, bottom: 0,
-                        background: 'rgba(0,0,0,0.9)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        zIndex: 9999,
-                        cursor: 'zoom-out'
-                    }}
-                    onClick={() => setImagemModal(null)}
-                >
-                    <button
-                        onClick={handleVoltar}
-                        style={{
-                            position: 'absolute',
-                            left: 8,
-                            top: '60%',
-                            transform: 'translateY(-50%)',
-                            fontSize: 32,
-                            background: 'rgba(235, 219, 219, 0.22)',
-                            color: '#000',
-                            border: 'none',
-                            borderRadius: '50%',
-                            width: 40,
-                            height: 40,
-                            cursor: 'pointer',
-                            zIndex: 10000,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: 0
-                        }}
-                        title="Anterior"
-                    >
-                        <span style={{ display: 'inline-block', lineHeight: 1, fontSize: 32, marginTop: -7 }}>‹</span>
-                    </button>
-                    <img
-                        src={imagens[imagemModal]}
-                        alt={`Imagem em tela cheia`}
-                        style={{
-                            maxWidth: '98%',
-                            maxHeight: 900,
-                            boxShadow: '0 0 20px #000',
-                            borderRadius: 4,
-                            background: '#222',
-                            objectFit: 'contain'
-                        }}
-                        draggable
-                        onClick={e => e.stopPropagation()}
-                    />
-                    <button
-                        onClick={handleAvancar}
-                        style={{
-                            position: 'absolute',
-                            right: 8,
-                            top: '60%',
-                            transform: 'translateY(-50%)',
-                            fontSize: 32,
-                            background: 'rgba(235, 219, 219, 0.22)',
-                            color: '#000',
-                            border: 'none',
-                            borderRadius: '50%',
-                            width: 40,
-                            height: 40,
-                            cursor: 'pointer',
-                            zIndex: 10000,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: 0
-                        }}
-                        title="Próxima"
-                    >
-                        <span style={{ display: 'inline-block', lineHeight: 1, fontSize: 32, marginTop: -7 }}>›</span>
-                    </button>
-                </div>
-            )}
+            <ImageGallery imagens={imagens} imagemModal={imagemModal} setImagemModal={setImagemModal} />
+            <PdfViewer pdfUrl={pdfUrl} onClose={() => setPdfUrl(null)} isDarkMode={isDarkMode} />
         </div>
     );
 };
 
 export default ConteudoDinamico;
-
-function extrairImagensDasProperties(properties) {
-    // Busca propriedades terminadas com _url
-    return Object.entries(properties)
-        .filter(([k, v]) => /_url$/.test(k) && typeof v === 'string' && v.startsWith('blob:'))
-        .map(([k, v]) => v);
-}

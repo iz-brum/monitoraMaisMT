@@ -1,9 +1,10 @@
 // apis/firms/utils/parseQuery.js
 
 import dayjs from 'dayjs'
-import utc from 'dayjs/plugin/utc.js'
+import * as dateFnsTz from 'date-fns-tz'
 
-dayjs.extend(utc)
+// Usamos explicitamente o fuso do Brasil (GMT-3)
+const TIMEZONE = 'America/Sao_Paulo'
 
 /**
  * Extrai e converte parâmetros de consulta HTTP.
@@ -31,11 +32,15 @@ export const parseQuery = (query = {}) => {
  * @private
  */
 function initializeQueryParams(query) {
-  const now = dayjs.utc();
+  // Calcula o 'now' no fuso America/Sao_Paulo para evitar que a meia-noite UTC avance o dia
+  const now = dayjs(dateFnsTz.toZonedTime(new Date(), TIMEZONE));
 
   if (!query.dt) return { now, refDate: now };
 
-  const parsed = dayjs.utc(query.dt);
+  // Interpreta o parâmetro `dt` como data local em America/Sao_Paulo (YYYY-MM-DD)
+  // Criamos um instante representando meia-noite nesse fuso e o convertemos para dayjs
+  const dtMidnight = dateFnsTz.toZonedTime(new Date(`${query.dt}T00:00:00`), TIMEZONE);
+  const parsed = dayjs(dtMidnight);
   const isValid =
     parsed.isValid() &&
     parsed.isAfter('1999-12-31') &&

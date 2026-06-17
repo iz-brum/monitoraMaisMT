@@ -390,10 +390,11 @@ export default class FireService {
     const firesFormatted = fires;
     const sorted = FireModel.sortFires(firesFormatted, query.sort);
 
-    // Data corrente
+    // Data corrente — por padrão usa a data do servidor, mas respeita `params.date` quando fornecida
     const nowGmt3 = toZonedTime(new Date(), TIMEZONE);
-    const diaCorrente = nowGmt3.toISOString().split("T")[0];
-    const onlyToday = sorted.filter(f => f.dataAquisicao === diaCorrente);
+    const serverDay = nowGmt3.toISOString().split("T")[0];
+    const requestedDay = params && params.date ? params.date : serverDay;
+    const onlyToday = sorted.filter(f => f.dataAquisicao === requestedDay);
 
     return {
       metadados: {
@@ -422,10 +423,11 @@ export default class FireService {
     const firesFormatted = fires;
     const sorted = FireModel.sortFires(firesFormatted, query.sort);
 
-    // Data corrente
+    // Data corrente — respeita `params.date` quando fornecida via query
     const nowGmt3 = toZonedTime(new Date(), TIMEZONE);
-    const diaCorrente = nowGmt3.toISOString().split("T")[0];
-    const onlyToday = sorted.filter(f => f.dataAquisicao === diaCorrente);
+    const serverDay = nowGmt3.toISOString().split("T")[0];
+    const requestedDay = params && params.date ? params.date : serverDay;
+    const onlyToday = sorted.filter(f => f.dataAquisicao === requestedDay);
 
     const pagedData = this.getPagedData(sorted, page, limit);
     const totalPages = this.getTotalPages(sorted, limit);

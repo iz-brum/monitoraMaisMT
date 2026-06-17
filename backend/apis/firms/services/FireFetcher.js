@@ -164,8 +164,8 @@ async function fetchFiresMTPipeline({ dayRange = 1, date, timeRange }) {
     }
 
     if (totalIguais > 0) {
-      console.debug(`[DEBUG FIRMS] Focos com coordenadas duplicadas:`);
-      if (totalIguais > 0) console.debug(`- Mesmas latitude e longitude: ${totalIguais}`);
+      // console.debug(`[DEBUG FIRMS] Focos com coordenadas duplicadas:`);
+      // console.debug(`- Mesmas latitude e longitude: ${totalIguais}`);
     }
 
     // ==

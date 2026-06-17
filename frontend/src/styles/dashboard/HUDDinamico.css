@@ -597,12 +597,12 @@ body.modal-open {
 .estacao-ana-hud {
     min-width: 400px;
     width: -webkit-fill-available;
-    max-width: 530px;
+    /* max-width: 530px; */
 }
 
-.estacao-ana-hud.historico-ativo {
+/* .estacao-ana-hud.historico-ativo {
     max-width: 899px;
-}
+} */
 
 .estacao-info-card {
     background: #f8f9fa;

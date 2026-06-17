@@ -1,7 +1,9 @@
 // backend/apis/ana/services/stats/anaStatsService.js
 import { getStationsData } from '#ana_services/data/stationsService.js';
+import { nowGMT, formatarDataISO } from '#ana_utils/core/helpers.js';
 
-const HOJE = () => new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+// Retorna a data "hoje" no fuso GMT-3 (America/Sao_Paulo) em formato YYYY-MM-DD
+const HOJE = () => formatarDataISO(nowGMT());
 const num = v => {
   const n = Number(v);
   return Number.isFinite(n) ? n : null;

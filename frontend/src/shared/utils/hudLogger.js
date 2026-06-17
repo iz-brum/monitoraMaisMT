@@ -1,28 +1,15 @@
+// Simple HUD logger used by HUDProvider. Replace with real telemetry if available.
 export const hudLogger = {
-    lastAction: null,
-
-    logAbaAtiva: function (id) {
-        if (this.lastAction === `ativa-${id}`) return;
-        this.lastAction = `ativa-${id}`;
-
-        console.groupCollapsed(`%c[HUD] Aba ativa: ${id}`, 'color: #2ecc71; font-weight: bold');
-        console.trace('Origem da mudança:');
-        console.groupEnd();
+    logAbaAdicionada: (id) => {
+        try { console.debug('[hud] aba adicionada:', id); } catch { }
     },
-
-    logAbaFechada: function (id, restantes) {
-        console.group(`%c[HUD] Aba fechada`, 'color: #e74c3c');
-        console.log(`ID: ${id}`);
-        console.log(`Abas restantes: ${restantes}`);
-        console.groupEnd();
-        this.lastAction = `fechada-${id}`;
+    logAbaFechada: (id) => {
+        try { console.debug('[hud] aba fechada:', id); } catch { }
     },
-
-    logHudFechado: function (motivo) {
-        if (this.lastAction === `fechado-${motivo}`) return;
-        console.groupCollapsed(`%c[HUD] Fechado - ${motivo}`, 'color: #f39c12; font-weight: bold');
-        console.trace('Origem do fechamento:');
-        console.groupEnd();
-        this.lastAction = `fechado-${motivo}`;
+    logAbaAtiva: (id, reason) => {
+        try { console.debug('[hud] aba ativa:', id, reason || 'manual'); } catch { }
+    },
+    logHudFechado: (reason) => {
+        try { console.debug('[hud] hud fechado:', reason || 'manual'); } catch { }
     }
 };

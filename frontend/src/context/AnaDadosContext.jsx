@@ -1,6 +1,6 @@
 // @file: frontend/src/context/AnaDadosContext.jsx
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { buscarEstacoesANA, buscarMediasDiariasUF } from "@services/anaService";
 
 const AnaDadosContext = createContext();
@@ -13,8 +13,9 @@ export function AnaDadosProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState(null);
 
-  async function carregarTudo() {
-    setLoading(true);
+  async function carregarTudo({ showLoading = true } = {}) {
+    // Quando showLoading for false, não ativamos o indicador global `loading`.
+    if (showLoading) setLoading(true);
     setErro(null);
     try {
       const inventario = await buscarEstacoesANA();
@@ -33,11 +34,22 @@ export function AnaDadosProvider({ children }) {
       setMediasPontos([]);
       setMediaChuvaGeral(null);
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }
 
-  useEffect(() => { carregarTudo(); }, []);
+  useEffect(() => {
+    // Executa a primeira carga imediatamente (com loader)
+    carregarTudo({ showLoading: true });
+
+    // Recarrega periodicamente (15 minutos atualmente) — sem mostrar loader completo
+    const intervalo = setInterval(() => {
+      carregarTudo({ showLoading: false });
+    }, 15 * 60 * 1000);
+
+    // Cleanup ao desmontar
+    return () => clearInterval(intervalo);
+  }, []);
 
   return (
     <AnaDadosContext.Provider
